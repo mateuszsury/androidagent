@@ -231,7 +231,7 @@ final class AgentRegressionChecks {
             JSONArray blocks = new JSONArray().put(new JSONObject().put("type", "text").put("text", "Brak elementu"))
                     .put(new JSONObject().put("type", "image").put("source", new JSONObject().put("data", "AAAA")));
             hub.onEvent(toolResult(session, "tool-run", "toolu_phone", blocks, true));
-            check("error".equals(phone.meta.optString("state")) && "Brak elementu\n[obraz]".equals(phone.meta.optString("result"))
+            check("error".equals(phone.meta.optString("state")) && "Brak elementu\n[image]".equals(phone.meta.optString("result"))
                     && phone.meta.optInt("lines") == 2, "Error result: " + phone.meta);
             check(!ChatHub.THINKING.equals(session.status), "Status reset while a tool is still running");
 
@@ -242,7 +242,7 @@ final class AgentRegressionChecks {
 
             Sessions.Msg saved = null;
             for (Sessions.Msg m : new Sessions(context).find(session.id).messages) if (m.meta != null && "toolu_phone".equals(m.meta.optString("id"))) saved = m;
-            check(saved != null && "error".equals(saved.meta.optString("state")) && "Brak elementu\n[obraz]".equals(saved.meta.optString("result")), "Tool result was not persisted");
+            check(saved != null && "error".equals(saved.meta.optString("state")) && "Brak elementu\n[image]".equals(saved.meta.optString("result")), "Tool result was not persisted");
 
             hub.onEvent(event(session, "buddy_done", "tool-run"));
             check(!session.running && "ok".equals(read.meta.optString("state")), "Completion left a tool call running: " + read.meta);
@@ -282,7 +282,7 @@ final class AgentRegressionChecks {
         check("TODO · src/main".equals(ChatHub.toolArgs("Grep", new JSONObject().put("pattern", "TODO").put("path", "/w/app/src/main"))), "Grep pattern and path");
         check("https://example.com".equals(ChatHub.toolArgs("WebFetch", new JSONObject().put("url", "https://example.com").put("prompt", "x"))), "WebFetch url");
         check("Sprawdź testy".equals(ChatHub.toolArgs("Task", new JSONObject().put("description", "Sprawdź testy").put("prompt", "long"))), "Task description");
-        check("1 zadanie".equals(ChatHub.toolArgs("TodoWrite", new JSONObject().put("todos", new JSONArray().put(new JSONObject())))), "One task");
+        check("1 task".equals(ChatHub.toolArgs("TodoWrite", new JSONObject().put("todos", new JSONArray().put(new JSONObject())))), "One task");
         check("".equals(ChatHub.toolArgs("mcp__phone__device_status", new JSONObject())), "No arguments");
         StringBuilder longValue = new StringBuilder();
         for (int i = 0; i < 100; i++) longValue.append('x');

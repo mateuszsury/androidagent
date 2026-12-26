@@ -780,7 +780,7 @@ public class AndroidAgentTests extends Instrumentation {
           main(() -> edit(current.getWindow().getDecorView()).setText("/status"));
           click("Send");
           check(session[0].messages.size() == 2, "Expected user and real status reply");
-          check(session[0].messages.get(1).text.contains("Odczyt lokalny"), "Not labeled local");
+          check(session[0].messages.get(1).text.contains("Read locally"), "Not labeled local");
           shot("04-chat-status");
         });
     test(
@@ -1205,7 +1205,7 @@ public class AndroidAgentTests extends Instrumentation {
           dialogClick("Claude Code");
           check("claude".equals(Prefs.backend(app)), "Backend selection not saved");
           check(
-              "Napisz do Claude Code"
+              "Message Claude Code"
                   .contentEquals(edit(current.getWindow().getDecorView()).getHint()),
               "Composer uses wrong backend");
           shot("10-home-claude");
@@ -1241,7 +1241,7 @@ public class AndroidAgentTests extends Instrumentation {
           main(() -> edit(current.getWindow().getDecorView()).setText("/status"));
           click("Send");
           check(
-              claude[0].messages.stream().anyMatch(m -> m.text.contains("Odczyt lokalny")),
+              claude[0].messages.stream().anyMatch(m -> m.text.contains("Read locally")),
               "Claude lost local diagnostics");
           int before = claude[0].messages.size();
           final String[] error = {null};
