@@ -131,38 +131,9 @@ jobs:
         run: |
           gh release download "$BASE_RELEASE" --repo "$BASE_REPOSITORY" --pattern '*.apk' --pattern 'SHA256SUMS*.txt' --dir "$RUNNER_TEMP/base"
           (cd "$RUNNER_TEMP/base" && sha256sum --check --ignore-missing SHA256SUMS*.txt)
-          python3 - "$RUNNER_TEMP/base" <<'PY'
-          import json, os, shutil, sys, zipfile
-          from pathlib import Path
-          apk = next(Path(sys.argv[1]).glob('*.apk'))
-          main = Path('app/src/main')
-          with zipfile.ZipFile(apk) as z:
-              for name in z.namelist():
-                  if name.startswith('assets/docker/') and not name.endswith('/manifest.json') \
-                          and not name.startswith('assets/docker/demo/'):
-                      target = main / name
-                      target.parent.mkdir(parents=True, exist_ok=True)
-                      target.write_bytes(z.read(name))
-                  if os.environ['UPDATE_TERMINAL_LOCK'] == 'false' and name.startswith('assets/terminal/'):
-                      target = main / name
-                      if target.is_file():
-                          if target.read_bytes() != z.read(name):
-                              raise SystemExit(f'Base release terminal metadata differs: {name}')
-                      elif not name.endswith('/'):
-                          target.parent.mkdir(parents=True, exist_ok=True)
-                          with z.open(name) as source, target.open('wb') as dest:
-                              shutil.copyfileobj(source, dest)
-              for abi in ('arm64-v8a', 'x86_64'):
-                  wanted = set(json.loads(Path(f'docker/qemu-libraries-{abi}.json').read_text())) | {'libaausb.so'}
-                  out = main / 'jniLibs' / abi
-                  out.mkdir(parents=True, exist_ok=True)
-                  if os.environ['UPDATE_TERMINAL_LOCK'] == 'false':
-                      manifest = json.loads((main / 'assets/terminal' / abi / 'manifest.json').read_text())
-                      wanted.update(manifest['native'])
-                  for lib in wanted:
-                      (out / lib).write_bytes(z.read(f'lib/{abi}/{lib}'))
-          print('Reused guest base, QEMU and USB JNI from', apk.name)
-          PY
+          flags=()
+          if [ "$UPDATE_TERMINAL_LOCK" == true ]; then flags+=(--refresh-terminal); fi
+          python3 tools/reuse-release-assets.py "${flags[@]}" "$RUNNER_TEMP/base/"*.apk
           python3 tools/prepare-docker-runtime.py
           python3 tools/check-docker-assets.py
           python3 tools/check-usb-assets.py

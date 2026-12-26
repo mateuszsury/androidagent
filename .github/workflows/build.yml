@@ -75,17 +75,16 @@ jobs:
           echo "ANDROIDAGENT_EMBEDDED_APK_COMMIT=$GITHUB_SHA" >> "$GITHUB_ENV"
           echo "ANDROIDAGENT_EMBEDDED_INSTRUMENTATION_COMMIT=$GITHUB_SHA" >> "$GITHUB_ENV"
           sudo chmod 666 /dev/kvm
-          bash tools/ci-android-sdk.sh 'platforms;android-36' 'build-tools;35.0.0' 'platform-tools' 'ndk;29.0.14206865' 'emulator' 'system-images;android-${{ matrix.api }};google_apis;x86_64'
+          bash tools/ci-android-sdk.sh 'platforms;android-36' 'build-tools;35.0.0' 'platform-tools' 'emulator' 'system-images;android-${{ matrix.api }};google_apis;x86_64'
       - name: Prepare embedded terminal and Docker runtimes
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          sudo apt-get update
-          sudo apt-get install -y dpkg binutils patchelf
           python3 -m pip install -r requirements-dev.txt
-          python3 tools/prepare-qemu.py
-          python3 tools/prepare-terminal.py
-          ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/29.0.14206865" bash tools/build-usb-native.sh
-          bash tools/build-docker-guest.sh x86_64
-          bash tools/build-docker-guest.sh aarch64
+          gh release download v0.5.0 --repo mateuszsury/androidagent --pattern 'androidagent-0.5.0.apk' --pattern 'SHA256SUMS.txt' --dir "$RUNNER_TEMP/base"
+          (cd "$RUNNER_TEMP/base" && sha256sum --check SHA256SUMS.txt)
+          python3 tools/reuse-release-assets.py "$RUNNER_TEMP/base/androidagent-0.5.0.apk"
+          python3 tools/prepare-docker-runtime.py
       - name: Build signed development APK
         run: ./tools/build-local.sh
       - name: Host regression tests
