@@ -15,12 +15,12 @@ import android.view.Window;
  * accent and quiet hairlines. Code blocks stay dark in both modes, like a terminal.
  */
 final class Theme {
-    static final String[][] ACCENTS = {
-            {"#D97757", "Coral"}, {"#4F8BFF", "Ocean"}, {"#3FB98A", "Mint"},
-            {"#9A7CFF", "Purple"}, {"#E5678F", "Rose"}, {"#E0A43A", "Amber"},
-    };
-    static final String[][] SURFACES = {{"warm", "Warm"}, {"neutral", "Neutral"}, {"black", "Black"}};
-    static final String[][] MODES = {{"system", "System"}, {"light", "Light"}, {"dark", "Dark"}};
+    static String[][] ACCENTS() { return new String[][]{
+            {"#D97757", AppLanguage.t("Coral", "Koral")}, {"#4F8BFF", "Ocean"}, {"#3FB98A", AppLanguage.t("Mint", "Mięta")},
+            {"#9A7CFF", AppLanguage.t("Purple", "Fiolet")}, {"#E5678F", AppLanguage.t("Rose", "Róż")}, {"#E0A43A", AppLanguage.t("Amber", "Bursztyn")},
+    }; }
+    static String[][] SURFACES() { return new String[][]{{"warm", AppLanguage.t("Warm", "Ciepła")}, {"neutral", AppLanguage.t("Neutral", "Neutralna")}, {"black", AppLanguage.t("Black", "Czarna")}}; }
+    static String[][] MODES() { return new String[][]{{"system", AppLanguage.t("System", "Systemowy")}, {"light", AppLanguage.t("Light", "Jasny")}, {"dark", AppLanguage.t("Dark", "Ciemny")}}; }
 
     private static String applied = "";
 

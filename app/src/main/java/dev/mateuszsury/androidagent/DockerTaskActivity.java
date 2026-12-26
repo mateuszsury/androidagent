@@ -42,62 +42,62 @@ public class DockerTaskActivity extends Screen {
         LinearLayout root = column(this);
         root.setBackgroundColor(BG);
         root.setFitsSystemWindows(true);
-        root.addView(topBar(this, "Docker task", "~/tasks/#" + (task.length() > 8 ? task.substring(0, 8) : task)), full());
+        root.addView(topBar(this, AppLanguage.t("Docker task", "Zadanie Docker"), AppLanguage.t("~/tasks/#", "~/zadania/#") + (task.length() > 8 ? task.substring(0, 8) : task)), full());
         ScrollView scroll = new ScrollView(this);
         LinearLayout body = ToolUi.body(this);
 
         // ------------------------------------------------------------ project files
-        body.addView(sectionLabel(this, "Project files"), full());
+        body.addView(sectionLabel(this, AppLanguage.t("Project files", "Pliki projektu")), full());
         LinearLayout files = card(this);
-        files.addView(ToolUi.caption(this, "Path"), full());
-        filename = field("File path", "Dockerfile", false);
+        files.addView(ToolUi.caption(this, AppLanguage.t("Path", "Ścieżka")), full());
+        filename = field(AppLanguage.t("File path", "Ścieżka pliku"), "Dockerfile", false);
         files.addView(filename, fieldParams(8));
-        TextView contentCaption = ToolUi.caption(this, "Content");
+        TextView contentCaption = ToolUi.caption(this, AppLanguage.t("Content", "Zawartość"));
         contentCaption.setPadding(0, dp(this, 14), 0, 0);
         files.addView(contentCaption, full());
-        source = field("File content", "FROM alpine:3.23\nWORKDIR /workspace\n", true);
+        source = field(AppLanguage.t("File content", "Treść pliku"), "FROM alpine:3.23\nWORKDIR /workspace\n", true);
         source.setMinLines(6);
         source.setGravity(Gravity.TOP | Gravity.START);
         source.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         source.setLineSpacing(dp(this, 2), 1f);
         files.addView(source, fieldParams(8));
-        Button load = button(this, "Load file", false);
+        Button load = button(this, AppLanguage.t("Load file", "Wczytaj plik"), false);
         load.setOnClickListener(v -> operation("read", "path", filename.getText().toString()));
-        Button list = button(this, "File list", false);
+        Button list = button(this, AppLanguage.t("File list", "Lista plików"), false);
         list.setOnClickListener(v -> operation("files"));
         files.addView(ToolUi.buttons(this, load, list), fieldParams(12));
-        Button save = button(this, "Save file", false);
+        Button save = button(this, AppLanguage.t("Save file", "Zapisz plik"), false);
         save.setTextColor(ACCENT_TEXT);
         save.setOnClickListener(v -> operation("write", "path", filename.getText().toString(), "content", source.getText().toString()));
-        Button build = button(this, "Build image", true);
+        Button build = button(this, AppLanguage.t("Build image", "Zbuduj obraz"), true);
         build.setOnClickListener(v -> operation("build", "dockerfile", filename.getText().toString()));
         files.addView(ToolUi.buttons(this, save, build), fieldParams(8));
         body.addView(files, cardParams(this));
 
         // ------------------------------------------------------------ run
-        body.addView(sectionLabel(this, "Starting"), full());
+        body.addView(sectionLabel(this, AppLanguage.t("Starting", "Uruchamianie")), full());
         LinearLayout run = card(this);
-        run.addView(ToolUi.caption(this, "Image"), full());
-        image = field("Base image (leave blank to use the built image)", "", false);
+        run.addView(ToolUi.caption(this, AppLanguage.t("Image", "Obraz")), full());
+        image = field(AppLanguage.t("Base image (leave blank to use the built image)", "Obraz bazowy (puste: zbudowany obraz)"), "", false);
         run.addView(image, fieldParams(8));
-        TextView commandCaption = ToolUi.caption(this, "Command");
+        TextView commandCaption = ToolUi.caption(this, AppLanguage.t("Command", "Komenda"));
         commandCaption.setPadding(0, dp(this, 14), 0, 0);
         run.addView(commandCaption, full());
-        command = field("Container command", "", false);
+        command = field(AppLanguage.t("Container command", "Komenda w kontenerze"), "", false);
         run.addView(command, fieldParams(8));
-        preview = ToolUi.checkBox(this, "Publish container port 8080");
+        preview = ToolUi.checkBox(this, AppLanguage.t("Publish container port 8080", "Opublikuj port 8080 kontenera"));
         preview.setChecked(getIntent().getBooleanExtra("demo", false));
         run.addView(preview, fieldParams(8));
-        Button start = button(this, "Run container", true);
+        Button start = button(this, AppLanguage.t("Run container", "Uruchom kontener"), true);
         start.setOnClickListener(v -> operation("run", "image", image.getText().toString(), "command", command.getText().toString(), "port", preview.isChecked() ? 8080 : JSONObject.NULL));
-        Button exec = button(this, "Run command", false);
+        Button exec = button(this, AppLanguage.t("Run command", "Wykonaj komendę"), false);
         exec.setOnClickListener(v -> operation("exec", "command", command.getText().toString()));
         run.addView(ToolUi.buttons(this, start, exec), fieldParams(8));
         body.addView(run, cardParams(this));
 
         // ------------------------------------------------------------ output
         LinearLayout outHead = row(this);
-        outHead.addView(sectionLabel(this, "Result"), weight1());
+        outHead.addView(sectionLabel(this, AppLanguage.t("Result", "Wynik")), weight1());
         jobBadge = badge(this, "", FAINT);
         jobBadge.setVisibility(View.GONE);
         LinearLayout.LayoutParams bp = wrap();
@@ -106,18 +106,18 @@ public class DockerTaskActivity extends Screen {
         outHead.addView(jobBadge, bp);
         body.addView(outHead, full());
         output = terminalText(this, "");
-        android.text.SpannableString idle = new android.text.SpannableString("Ready. Save files, build an image and run the application.");
+        android.text.SpannableString idle = new android.text.SpannableString(AppLanguage.t("Ready. Save files, build an image and run the application.", "Gotowy. Zapisz pliki, zbuduj obraz i uruchom aplikację."));
         idle.setSpan(new android.text.style.ForegroundColorSpan(CODE_MUTED), 0, idle.length(), 0);
         output.setText(idle);
         output.setMinHeight(dp(this, 150));
         output.setLinkTextColor(ACCENT);
         body.addView(output, sideParams(0));
-        Button logs = button(this, "Refresh log", false);
+        Button logs = button(this, AppLanguage.t("Refresh log", "Odśwież dziennik"), false);
         logs.setOnClickListener(v -> operation("logs"));
-        Button cancel = button(this, "Stop task", false);
+        Button cancel = button(this, AppLanguage.t("Stop task", "Zatrzymaj zadanie"), false);
         cancel.setOnClickListener(v -> operation("cancel"));
         body.addView(ToolUi.buttons(this, logs, cancel), sideParams(10));
-        Button view = button(this, "Open preview", false);
+        Button view = button(this, AppLanguage.t("Open preview", "Otwórz podgląd"), false);
         // Each task publishes its own phone port; the preview opens exactly that one.
         view.setOnClickListener(v -> startActivity(DockerPreviewActivity.intent(this, vm.previewPort(task), taskName())));
         LinearLayout.LayoutParams vp = sideParams(8);
@@ -131,29 +131,29 @@ public class DockerTaskActivity extends Screen {
         body.addView(links, lp);
 
         // ------------------------------------------------------------ export + cleanup
-        body.addView(sectionLabel(this, "Keep the result"), full());
+        body.addView(sectionLabel(this, AppLanguage.t("Keep the result", "Zachowaj wynik")), full());
         LinearLayout keep = card(this);
-        keep.addView(ToolUi.caption(this, "File"), full());
-        artifact = field("File to save", "out/app.apk", false);
+        keep.addView(ToolUi.caption(this, AppLanguage.t("File", "Plik")), full());
+        artifact = field(AppLanguage.t("File to save", "Plik do zachowania"), "out/app.apk", false);
         keep.addView(artifact, fieldParams(8));
-        Button export = button(this, "Save file", true);
+        Button export = button(this, AppLanguage.t("Save file", "Zachowaj plik"), true);
         export.setOnClickListener(v -> {
             final String path = artifact.getText().toString();
             new Thread(() -> {
                 try {
                     JSONObject result = vm.export(task, path);
-                    handler.post(() -> { if (!isDestroyed()) show("Saved " + result.optString("name") + "\nThe file is available on the Docker screen also after the task has been removed.", null); });
+                    handler.post(() -> { if (!isDestroyed()) show(AppLanguage.t("Saved ", "Zachowano ") + result.optString("name") + AppLanguage.t("\nThe file is available on the Docker screen also after the task has been removed.", "\nPlik jest dostępny na ekranie Docker także po usunięciu zadania."), null); });
                 } catch (Exception e) { handler.post(() -> showError(e)); }
             }, "docker-export").start();
         });
         keep.addView(export, ToolUi.buttonParams(this, 12));
-        TextView keepNote = text(this, "Saved files remain in the app after the task is deleted.", 12, FAINT);
+        TextView keepNote = text(this, AppLanguage.t("Saved files remain in the app after the task is deleted.", "Zachowane pliki zostają w aplikacji po usunięciu zadania."), 12, FAINT);
         keepNote.setPadding(0, dp(this, 8), 0, 0);
         keep.addView(keepNote, full());
         body.addView(keep, cardParams(this));
         LinearLayout danger = ToolUi.group(this);
-        ToolUi.add(danger, new ToolUi.Row(this, R.drawable.ms_close, "Clean up and remove the task", "container, image and work files", false).danger()
-                .onClick(v -> confirmSheet(this, "Delete task?", "This deletes the container, its image, and working files. Exported files remain available.", "Clean up", true, () -> operation("cleanup"))).view);
+        ToolUi.add(danger, new ToolUi.Row(this, R.drawable.ms_close, AppLanguage.t("Clean up and remove the task", "Posprzątaj i usuń zadanie"), AppLanguage.t("container, image and work files", "kontener, obraz i pliki robocze"), false).danger()
+                .onClick(v -> confirmSheet(this, AppLanguage.t("Delete task?", "Usunąć zadanie?"), AppLanguage.t("This deletes the container, its image, and working files. Exported files remain available.", "Usuniesz kontener, jego obraz i pliki robocze. Zachowane pliki pozostaną dostępne."), AppLanguage.t("Clean up", "Posprzątaj"), true, () -> operation("cleanup"))).view);
         LinearLayout.LayoutParams dp2 = cardParams(this);
         dp2.topMargin = dp(this, 6);
         body.addView(danger, dp2);
@@ -215,8 +215,8 @@ public class DockerTaskActivity extends Screen {
     private void badgeFor(String state) {
         if (state == null || state.isEmpty()) { ToolUi.setVisible(jobBadge, false); return; }
         int color = "running".equals(state) || "queued".equals(state) ? ACCENT_TEXT : "succeeded".equals(state) ? OK : "failed".equals(state) ? ERR : MUTED;
-        String label = "running".equals(state) ? "running" : "queued".equals(state) ? "queued" : "succeeded".equals(state) ? "ready"
-                : "failed".equals(state) ? "error" : "cancelled".equals(state) ? "cancelled" : state;
+        String label = "running".equals(state) ? AppLanguage.t("running", "trwa") : "queued".equals(state) ? AppLanguage.t("queued", "w kolejce") : "succeeded".equals(state) ? AppLanguage.t("ready", "gotowe")
+                : "failed".equals(state) ? AppLanguage.t("error", "błąd") : "cancelled".equals(state) ? AppLanguage.t("cancelled", "anulowane") : state;
         ToolUi.setText(jobBadge, label);
         jobBadge.setTag(state);
         jobBadge.setTextColor(color);
@@ -230,7 +230,7 @@ public class DockerTaskActivity extends Screen {
             args.put("op", op).put("task", task);
             for (int i = 0; i < fields.length; i += 2) if (fields[i + 1] != JSONObject.NULL) args.put((String) fields[i], fields[i + 1]);
         } catch (Exception e) { showError(e); return; }
-        output.setText("Performing…");
+        output.setText(AppLanguage.t("Performing…", "Wykonywanie…"));
         new Thread(() -> {
             try {
                 JSONObject result = vm.request(args);
@@ -240,15 +240,15 @@ public class DockerTaskActivity extends Screen {
                     else if ("read".equals(op)) {
                         filename.setText(result.optString("path"));
                         source.setText(result.optString("content"));
-                        output.setText("Loaded " + result.optString("path"));
+                        output.setText(AppLanguage.t("Loaded ", "Wczytano ") + result.optString("path"));
                     } else if ("files".equals(op)) {
                         JSONArray list = result.optJSONArray("files");
                         String[] names = new String[list == null ? 0 : list.length()];
                         for (int i = 0; i < names.length; i++) names[i] = list.optString(i);
-                        if (names.length == 0) output.setText("The project does not contain files.");
+                        if (names.length == 0) output.setText(AppLanguage.t("The project does not contain files.", "Projekt nie zawiera plików."));
                         else {
-                            output.setText(names.length + (names.length == 1 ? " file in project" : " files in project"));
-                            ToolUi.options(this, "Project files", "Select a file to load it into the editor.", names, null, index -> operation("read", "path", names[index]));
+                            output.setText(names.length + (names.length == 1 ? AppLanguage.t(" file in project", " plik w projekcie") : AppLanguage.t(" files in project", " plików w projekcie")));
+                            ToolUi.options(this, AppLanguage.t("Project files", "Pliki projektu"), AppLanguage.t("Select a file to load it into the editor.", "Wybierz plik, aby wczytać go do edytora."), names, null, index -> operation("read", "path", names[index]));
                         }
                     } else if ("cleanup".equals(op)) { finish(); }
                     else show(result.optString("output", result.toString()), null);
@@ -281,7 +281,7 @@ public class DockerTaskActivity extends Screen {
 
     private void showError(Exception e) {
         if (isDestroyed()) return;
-        android.text.SpannableString s = new android.text.SpannableString("Error: " + e.getMessage());
+        android.text.SpannableString s = new android.text.SpannableString(AppLanguage.t("Error: ", "Błąd: ") + e.getMessage());
         s.setSpan(new android.text.style.ForegroundColorSpan(AnsiText.PALETTE[1]), 0, s.length(), 0);
         output.setText(s);
     }
@@ -315,7 +315,7 @@ public class DockerTaskActivity extends Screen {
         shownLinks = sig;
         links.removeAllViews();
         if (url.isEmpty() || port <= 0) { ToolUi.setVisible(links, false); return; }
-        TextView label = monoText(this, "address", 11, FAINT);
+        TextView label = monoText(this, AppLanguage.t("address", "adres"), 11, FAINT);
         label.setPadding(0, 0, dp(this, 8), 0);
         links.addView(label, wrap());
         links.addView(ToolUi.urlChip(this, url, ACCENT_TEXT, () -> startActivity(DockerPreviewActivity.intent(this, port, taskName()))), wrap());

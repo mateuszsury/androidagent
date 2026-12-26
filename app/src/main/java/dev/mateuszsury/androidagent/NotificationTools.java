@@ -33,7 +33,7 @@ final class NotificationTools implements ToolProviders.Provider {
         if (l != null) return l;
         if (!NotifListener.granted(app))
             throw new SecurityException("Notification access is off. Ask the user to enable it in androidagent > Uprawnienia > "
-                    + "Notification access (Android: Notification access > androidagent).");
+                    + AppLanguage.t("Notification access (Android: Notification access > androidagent).", "Dostęp do powiadomień (Android: Notification access > androidagent)."));
         NotificationListenerService.requestRebind(NotifListener.component(app));
         long until = SystemClock.elapsedRealtime() + 3000;
         while ((l = NotifListener.get()) == null && SystemClock.elapsedRealtime() < until) Thread.sleep(100);
@@ -180,7 +180,7 @@ final class NotificationTools implements ToolProviders.Provider {
     private static String pressSummary(Context app, StatusBarNotification sbn, Notification.Action button) {
         Bundle x = sbn.getNotification().extras == null ? new Bundle() : sbn.getNotification().extras;
         String title = text(x.getCharSequence(Notification.EXTRA_TITLE)), body = text(x.getCharSequence(Notification.EXTRA_TEXT));
-        StringBuilder s = new StringBuilder("Press the “").append(text(button.title)).append("” button in the notification from ")
+        StringBuilder s = new StringBuilder(AppLanguage.t("Press the “", "Nacisnąć przycisk „")).append(text(button.title)).append(AppLanguage.t("” button in the notification from ", "” w powiadomieniu aplikacji "))
                 .append(label(app.getPackageManager(), sbn.getPackageName())).append(" (").append(sbn.getPackageName()).append(")?");
         if (!title.isEmpty() || !body.isEmpty()) s.append("\n\n").append(title).append(title.isEmpty() || body.isEmpty() ? "" : "\n").append(body);
         return s.toString();

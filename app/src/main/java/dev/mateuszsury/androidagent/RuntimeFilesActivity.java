@@ -69,10 +69,10 @@ public final class RuntimeFilesActivity extends Screen {
         stage.setBackgroundColor(BG);
         stage.setFitsSystemWindows(true);
         browser = column(this);
-        TextView create = barAction(this, "New");
-        create.setContentDescription("New file or folder");
+        TextView create = barAction(this, AppLanguage.t("New", "Nowy"));
+        create.setContentDescription(AppLanguage.t("New file or folder", "Nowy plik lub folder"));
         create.setOnClickListener(v -> createSheet());
-        LinearLayout bar = topBar(this, "Environment files", "~/" + FileTools.WORK, create);
+        LinearLayout bar = topBar(this, AppLanguage.t("Environment files", "Pliki środowiska"), "~/" + FileTools.WORK, create);
         backButton(bar).setOnClickListener(v -> back());
         subtitle = (TextView) ((LinearLayout) ((LinearLayout) bar.getChildAt(0)).getChildAt(1)).getChildAt(1);
         browser.addView(bar, full());
@@ -147,19 +147,19 @@ public final class RuntimeFilesActivity extends Screen {
             shown++;
         }
         if (box == null) {
-            list.addView(emptyState(this, "Empty folder",
-                    "The agent saves projects and work results here. Create a file or folder with the New button."), full());
+            list.addView(emptyState(this, AppLanguage.t("Empty folder", "Pusty katalog"),
+                    AppLanguage.t("The agent saves projects and work results here. Create a file or folder with the New button.", "Agent zapisuje tu projekty i wyniki pracy. Utwórz plik lub folder przyciskiem Nowy.")), full());
         } else {
             list.addView(box, full());
             if (entries.length > shown) {
-                TextView more = monoText(this, "… and more " + (entries.length - shown) + " more items", 12, FAINT);
+                TextView more = monoText(this, AppLanguage.t("… and more ", "… i jeszcze ") + (entries.length - shown) + AppLanguage.t(" more items", " elementów"), 12, FAINT);
                 more.setPadding(dp(this, 4), dp(this, 10), 0, 0);
                 list.addView(more, full());
             }
         }
         TextView footer = monoText(this, FileTools.inWorkspace(this, directory)
-                ? shown + (shown == 1 ? " element" : " items") + " · touch and hold a file for actions"
-                : "outside ~/" + FileTools.WORK + " · Opening and sharing only works in the working directory", 11, FAINT);
+                ? shown + (shown == 1 ? " element" : AppLanguage.t(" items", " elem.")) + AppLanguage.t(" · touch and hold a file for actions", " · przytrzymaj plik, aby zobaczyć działania")
+                : AppLanguage.t("outside ~/", "poza ~/") + FileTools.WORK + AppLanguage.t(" · Opening and sharing only works in the working directory", " · otwieranie i udostępnianie działa tylko w katalogu roboczym"), 11, FAINT);
         footer.setPadding(dp(this, 4), dp(this, 12), dp(this, 4), 0);
         list.addView(footer, full());
         listScroll.scrollTo(0, 0);
@@ -195,7 +195,7 @@ public final class RuntimeFilesActivity extends Screen {
             seg.setGravity(Gravity.CENTER_VERTICAL);
             if (!last) {
                 seg.setBackgroundResource(ripple(this, false));
-                seg.setContentDescription("Go to " + (i == 0 ? "the home directory" : target.getName()));
+                seg.setContentDescription(AppLanguage.t("Go to ", "Przejdź do ") + (i == 0 ? AppLanguage.t("the home directory", "katalogu domowego") : target.getName()));
                 seg.setOnClickListener(v -> {
                     directory = target;
                     render();
@@ -244,7 +244,7 @@ public final class RuntimeFilesActivity extends Screen {
         texts.addView(meta, full());
         r.addView(texts, weight1());
         if (file.isDirectory()) r.addView(Ui.icon(this, R.drawable.ms_chevron_right, FAINT, 20));
-        r.setContentDescription((file.isDirectory() ? "Folder " : "File ") + file.getName() + ", " + meta.getText());
+        r.setContentDescription((file.isDirectory() ? "Folder " : AppLanguage.t("File ", "Plik ")) + file.getName() + ", " + meta.getText());
         r.setOnClickListener(v -> {
             if (file.isDirectory()) {
                 directory = file;
@@ -263,7 +263,7 @@ public final class RuntimeFilesActivity extends Screen {
         if (file.isDirectory()) {
             String[] children = file.list();
             int n = children == null ? 0 : children.length;
-            return "directory · " + n + (n == 1 ? " element" : " items") + " · " + date(file.lastModified());
+            return AppLanguage.t("directory · ", "katalog · ") + n + (n == 1 ? " element" : AppLanguage.t(" items", " elem.")) + " · " + date(file.lastModified());
         }
         return size(file.length()) + " · " + date(file.lastModified());
     }
@@ -319,46 +319,46 @@ public final class RuntimeFilesActivity extends Screen {
         c.addView(head, full());
         LinearLayout facts = column(this);
         facts.setPadding(0, dp(this, 12), 0, dp(this, 4));
-        facts.addView(keyValue(this, "size", size(file.length())), full());
-        facts.addView(keyValue(this, "changed", date(file.lastModified())), full());
-        facts.addView(keyValue(this, "type", FileTools.mime(file.getName())), full());
+        facts.addView(keyValue(this, AppLanguage.t("size", "rozmiar"), size(file.length())), full());
+        facts.addView(keyValue(this, AppLanguage.t("changed", "zmieniono"), date(file.lastModified())), full());
+        facts.addView(keyValue(this, AppLanguage.t("type", "typ"), FileTools.mime(file.getName())), full());
         boolean workspace = FileTools.inWorkspace(this, file);
         if (FileTools.isApk(file) && workspace) {
             try {
                 JSONObject apk = FileTools.apkInfo(this, file.getCanonicalFile());
-                facts.addView(keyValue(this, "package", apk.optString("package")), full());
-                String installed = apk.isNull("installed_version_code") ? "no" : "version " + apk.optLong("installed_version_code");
-                facts.addView(keyValue(this, "version", apk.optString("version_name") + " (" + apk.optLong("version_code") + ")"), full());
-                facts.addView(keyValue(this, "installed", installed), full());
+                facts.addView(keyValue(this, AppLanguage.t("package", "pakiet"), apk.optString("package")), full());
+                String installed = apk.isNull("installed_version_code") ? AppLanguage.t("no", "nie") : AppLanguage.t("version ", "wersja ") + apk.optLong("installed_version_code");
+                facts.addView(keyValue(this, AppLanguage.t("version", "wersja"), apk.optString("version_name") + " (" + apk.optLong("version_code") + ")"), full());
+                facts.addView(keyValue(this, AppLanguage.t("installed", "zainstalowana"), installed), full());
             } catch (Exception e) {
                 facts.addView(keyValue(this, "apk", FileTools.displayError(e)), full());
             }
         }
         c.addView(facts, full());
         final Dialog[] sheet = {null};
-        if (editable(file)) c.addView(sheetButton("Edit", R.drawable.ms_description, false, () -> {
+        if (editable(file)) c.addView(sheetButton(AppLanguage.t("Edit", "Edytuj"), R.drawable.ms_description, false, () -> {
             sheet[0].dismiss();
             openEditor(file);
         }), sheetParams());
         if (workspace) {
-            if (FileTools.isApk(file)) c.addView(sheetButton("Install", R.drawable.ms_install_mobile, true, () -> {
+            if (FileTools.isApk(file)) c.addView(sheetButton(AppLanguage.t("Install", "Zainstaluj"), R.drawable.ms_install_mobile, true, () -> {
                 sheet[0].dismiss();
                 install(file);
             }), sheetParams());
-            else c.addView(sheetButton("Open", R.drawable.ms_open_in_new, true, () -> {
+            else c.addView(sheetButton(AppLanguage.t("Open", "Otwórz"), R.drawable.ms_open_in_new, true, () -> {
                 sheet[0].dismiss();
                 act(() -> FileTools.open(this, file.getCanonicalFile(), ""));
             }), sheetParams());
-            c.addView(sheetButton("Share", R.drawable.ms_share, false, () -> {
+            c.addView(sheetButton(AppLanguage.t("Share", "Udostępnij"), R.drawable.ms_share, false, () -> {
                 sheet[0].dismiss();
                 act(() -> FileTools.share(this, file.getCanonicalFile(), ""));
             }), sheetParams());
-            c.addView(sheetButton("Save to Downloads", R.drawable.ms_download, false, () -> {
+            c.addView(sheetButton(AppLanguage.t("Save to Downloads", "Zapisz w Pobranych"), R.drawable.ms_download, false, () -> {
                 sheet[0].dismiss();
                 saveToDownloads(file);
             }), sheetParams());
         } else {
-            TextView note = text(this, "Opening, sharing and installing only works for files in ~/"
+            TextView note = text(this, AppLanguage.t("Opening, sharing and installing only works for files in ~/", "Otwieranie, udostępnianie i instalowanie działa tylko dla plików w ~/")
                     + FileTools.WORK + ".", 13, MUTED);
             note.setPadding(0, dp(this, 8), 0, 0);
             c.addView(note, full());
@@ -404,7 +404,7 @@ public final class RuntimeFilesActivity extends Screen {
     }
 
     private void install(File file) {
-        Toast.makeText(this, "Preparing the Android installer…", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, AppLanguage.t("Preparing the Android installer…", "Przygotowuję instalator Androida…"), Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             String message;
             try {
@@ -428,7 +428,7 @@ public final class RuntimeFilesActivity extends Screen {
             String message;
             try {
                 JSONObject result = FileTools.saveToDownloads(this, file.getCanonicalFile(), "");
-                message = "Saved in " + result.optString("saved");
+                message = AppLanguage.t("Saved in ", "Zapisano w ") + result.optString("saved");
             } catch (Exception e) {
                 message = FileTools.displayError(e);
             }
@@ -443,17 +443,17 @@ public final class RuntimeFilesActivity extends Screen {
 
     private void createSheet() {
         LinearLayout c = column(this);
-        c.addView(title(this, "New item", 18), full());
+        c.addView(title(this, AppLanguage.t("New item", "Nowy element"), 18), full());
         TextView where = single(monoText(this, "w " + FileTools.display(this, directory), 11, FAINT));
         where.setPadding(0, dp(this, 4), 0, dp(this, 14));
         c.addView(where, full());
-        EditText name = input(this, "name, e.g. notes.md", true);
+        EditText name = input(this, AppLanguage.t("name, e.g. notes.md", "nazwa, np. notatki.md"), true);
         name.setSingleLine(true);
-        name.setContentDescription("File or folder name");
+        name.setContentDescription(AppLanguage.t("File or folder name", "Nazwa pliku lub folderu"));
         c.addView(name, full());
         LinearLayout buttons = Ui.row(this);
-        Button folder = button(this, "Create folder", false);
-        Button file = button(this, "Create file", true);
+        Button folder = button(this, AppLanguage.t("Create folder", "Utwórz folder"), false);
+        Button file = button(this, AppLanguage.t("Create file", "Utwórz plik"), true);
         LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(0, dp(this, 48), 1);
         buttons.addView(folder, fp);
         LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(0, dp(this, 48), 1);
@@ -467,7 +467,7 @@ public final class RuntimeFilesActivity extends Screen {
             File target = newChild(name.getText().toString());
             if (target == null) return;
             if (!target.mkdirs()) {
-                Toast.makeText(this, "Failed to create folder", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, AppLanguage.t("Failed to create folder", "Nie udało się utworzyć folderu"), Toast.LENGTH_LONG).show();
                 return;
             }
             sheet.dismiss();
@@ -490,12 +490,12 @@ public final class RuntimeFilesActivity extends Screen {
     private File newChild(String raw) {
         String value = raw.trim();
         if (value.isEmpty() || value.contains("/") || ".".equals(value) || "..".equals(value) || value.indexOf('\0') >= 0) {
-            Toast.makeText(this, "Invalid name", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, AppLanguage.t("Invalid name", "Nieprawidłowa nazwa"), Toast.LENGTH_LONG).show();
             return null;
         }
         File target = new File(directory, value);
         if (target.exists() || !allowed(target)) {
-            Toast.makeText(this, target.exists() ? "A file or folder with that name already exists" : "Invalid name", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, target.exists() ? AppLanguage.t("A file or folder with that name already exists", "Taki element już istnieje") : AppLanguage.t("Invalid name", "Nieprawidłowa nazwa"), Toast.LENGTH_LONG).show();
             return null;
         }
         return target;
@@ -505,7 +505,7 @@ public final class RuntimeFilesActivity extends Screen {
 
     private void openEditor(File file) {
         if (!allowed(file) || file.length() > TEXT_LIMIT) {
-            Toast.makeText(this, "Editor supports text files up to 256 KB", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, AppLanguage.t("Editor supports text files up to 256 KB", "Edytor obsługuje pliki tekstowe do 256 KB"), Toast.LENGTH_LONG).show();
             return;
         }
         String value;
@@ -523,13 +523,13 @@ public final class RuntimeFilesActivity extends Screen {
         original = value;
         editorView = column(this);
         editorView.setBackgroundColor(BG);
-        TextView save = barAction(this, "Save");
+        TextView save = barAction(this, AppLanguage.t("Save", "Zapisz"));
         save.setOnClickListener(v -> saveEditor());
         LinearLayout bar = topBar(this, file.getName(), FileTools.display(this, file), save);
         backButton(bar).setOnClickListener(v -> closeEditor(false));
         editorView.addView(bar, full());
-        editor = input(this, "Empty file", true);
-        editor.setContentDescription("File editor " + file.getName());
+        editor = input(this, AppLanguage.t("Empty file", "Pusty plik"), true);
+        editor.setContentDescription(AppLanguage.t("File editor ", "Edytor pliku ") + file.getName());
         editor.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
                 | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         editor.setSingleLine(false);
@@ -563,16 +563,16 @@ public final class RuntimeFilesActivity extends Screen {
         int lines = 1;
         for (int i = 0; i < s.length(); i++) if (s.charAt(i) == '\n') lines++;
         boolean dirty = !s.toString().equals(original);
-        String base = "UTF-8 · " + lines + (lines == 1 ? " line" : " lines") + " · "
+        String base = "UTF-8 · " + lines + (lines == 1 ? AppLanguage.t(" line", " wiersz") : AppLanguage.t(" lines", " wierszy")) + " · "
                 + size(s.toString().getBytes(StandardCharsets.UTF_8).length);
-        editorStatus.setText(dirty ? "● Unsaved · " + base : (editing != null && editing.exists() ? "saved · " : "new file · ") + base);
+        editorStatus.setText(dirty ? AppLanguage.t("● Unsaved · ", "● niezapisane · ") + base : (editing != null && editing.exists() ? AppLanguage.t("saved · ", "zapisane · ") : AppLanguage.t("new file · ", "nowy plik · ")) + base);
         editorStatus.setTextColor(dirty ? WARN : FAINT);
     }
 
     private boolean saveEditor() {
         if (editing == null) return false;
         try {
-            if (!allowed(editing)) throw new IOException("Path is outside the directory");
+            if (!allowed(editing)) throw new IOException(AppLanguage.t("Path is outside the directory", "Ścieżka poza katalogiem"));
             File parent = editing.getParentFile();
             if (parent != null && !parent.isDirectory()) parent.mkdirs();
             String value = editor.getText().toString();
@@ -581,7 +581,7 @@ public final class RuntimeFilesActivity extends Screen {
             }
             original = value;
             updateStatus();
-            Toast.makeText(this, "Saved " + editing.getName(), Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, AppLanguage.t("Saved ", "Zapisano ") + editing.getName(), Toast.LENGTH_SHORT).show();
             return true;
         } catch (Exception e) {
             Toast.makeText(this, FileTools.displayError(e), Toast.LENGTH_LONG).show();
@@ -592,8 +592,8 @@ public final class RuntimeFilesActivity extends Screen {
     private void closeEditor(boolean force) {
         if (editing == null) return;
         if (!force && !editor.getText().toString().equals(original)) {
-            confirmSheet(this, "Discard changes?", "Changes in " + editing.getName() + " have not been saved.",
-                    "Reject", true, () -> closeEditor(true));
+            confirmSheet(this, AppLanguage.t("Discard changes?", "Odrzucić zmiany?"), AppLanguage.t("Changes in ", "Zmiany w ") + editing.getName() + AppLanguage.t(" have not been saved.", " nie zostały zapisane."),
+                    AppLanguage.t("Reject", "Odrzuć"), true, () -> closeEditor(true));
             return;
         }
         android.view.inputmethod.InputMethodManager imm = getSystemService(android.view.inputmethod.InputMethodManager.class);

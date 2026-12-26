@@ -106,7 +106,7 @@ final class ChatRows {
 
     /** "1 linia", "3 linie", "12 linii", "22 linie". */
     static String lines(int n) {
-        return n + " " + Sessions.plural(n, "line", "lines");
+        return n + " " + AppLanguage.plural(n, "line", "lines", "linia", "linie", "linii");
     }
 
     /** "name(args)": the name in TEXT at weight 600, the arguments muted. */
@@ -192,7 +192,7 @@ final class ChatRows {
         private boolean interrupted(JSONObject m) {
             String state = m.optString("state");
             if ("running".equals(state)) return !live;
-            return "error".equals(state) && (!m.has("result") || INTERRUPTED.equals(m.optString("result").trim()));
+            return "error".equals(state) && (!m.has("result") || AppLanguage.either(m.optString("result").trim(), INTERRUPTED, "Przerwano"));
         }
 
         String copyText() {
@@ -262,7 +262,7 @@ final class ChatRows {
             r.addView(elbow);
             LinearLayout col = column(c);
             if (interrupted) {
-                col.addView(monoText(c, INTERRUPTED, 12, FAINT));
+                col.addView(monoText(c, AppLanguage.t(INTERRUPTED, "Przerwano"), 12, FAINT));
             } else {
                 int tone = error ? ERR : MUTED;
                 int preview = todo ? TODO_PREVIEW : PREVIEW;
@@ -357,7 +357,7 @@ final class ChatRows {
 
         private static String moreLabel(int hidden, int total, int stored, boolean expanded) {
             if (!expanded) return "… +" + lines(hidden);
-            return stored < hidden ? "collapse · Total " + lines(total) : "collapse";
+            return stored < hidden ? AppLanguage.t("collapse · Total ", "zwiń · łącznie ") + lines(total) : AppLanguage.t("collapse", "zwiń");
         }
 
         private static String join(List<String> lines, int from, int to) {

@@ -67,13 +67,13 @@ public class OnboardingActivity extends Screen {
         }
         dots.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         top.addView(dots, weight1());
-        TextView skip = monoText(this, "Later", 13, MUTED);
+        TextView skip = monoText(this, AppLanguage.t("Later", "Później"), 13, MUTED);
         skip.setTypeface(mono(this, 500));
         skip.setGravity(Gravity.CENTER);
         skip.setPadding(dp(this, 14), dp(this, 10), dp(this, 14), dp(this, 10));
         skip.setMinHeight(dp(this, 44));
         skip.setBackgroundResource(ripple(this, true));
-        skip.setContentDescription("Skip setup guide");
+        skip.setContentDescription(AppLanguage.t("Skip setup guide", "Później, pomiń przewodnik"));
         skip.setOnClickListener(v -> finishGuide());
         top.addView(skip);
         root.addView(top, full());
@@ -203,7 +203,7 @@ public class OnboardingActivity extends Screen {
     }
 
     private void indicator() {
-        progress.setText(step == WELCOME ? "Welcome" : "Step " + step + " z " + LAST);
+        progress.setText(step == WELCOME ? AppLanguage.t("Welcome", "Witaj") : AppLanguage.t("Step ", "Krok ") + step + " z " + LAST);
         for (int i = 0; i < dots.getChildCount(); i++) {
             View d = dots.getChildAt(i);
             int n = i + 1;
@@ -235,24 +235,24 @@ public class OnboardingActivity extends Screen {
                 environment();
                 break;
             case PERMISSIONS:
-                header("Android permissions", "Chats and the terminal work without access to other apps.");
-                bullet(R.drawable.ic_remote, "Screen control",
-                        "The Accessibility service can read and control the screen. To enable it, give your consent in Android Settings.");
-                bullet(R.drawable.ms_mic, "Notifications, microphone, battery",
-                        "Notifications show progress and the Stop button. The microphone is only needed for voice input. Excluding the app from battery optimization helps with long tasks.");
-                bullet(R.drawable.ms_shield_person, "Keep your other services",
-                        "You can keep other Accessibility services enabled. androidagent does not replace them.");
-                primary("Review permissions", v -> PermissionGuide.open(this));
-                secondary("Next", v -> go(TRY));
+                header(AppLanguage.t("Android permissions", "Uprawnienia Androida"), AppLanguage.t("Chats and the terminal work without access to other apps.", "Rozmowy i terminal działają bez dostępu do innych aplikacji."));
+                bullet(R.drawable.ic_remote, AppLanguage.t("Screen control", "Sterowanie ekranem"),
+                        AppLanguage.t("The Accessibility service can read and control the screen. To enable it, give your consent in Android Settings.", "Usługa ułatwień dostępu pozwala czytać i sterować ekranem. Jej włączenie wymaga Twojej zgody w ustawieniach systemu."));
+                bullet(R.drawable.ms_mic, AppLanguage.t("Notifications, microphone, battery", "Powiadomienia, mikrofon, bateria"),
+                        AppLanguage.t("Notifications show progress and the Stop button. The microphone is only needed for voice input. Excluding the app from battery optimization helps with long tasks.", "Powiadomienia pokazują postęp i przycisk Stop. Mikrofon jest potrzebny tylko do rozmów głosowych. Wyjątek optymalizacji baterii pomaga przy długich zadaniach."));
+                bullet(R.drawable.ms_shield_person, AppLanguage.t("Keep your other services", "Twoje usługi zostają"),
+                        AppLanguage.t("You can keep other Accessibility services enabled. androidagent does not replace them.", "Możesz zachować inne włączone usługi ułatwień dostępu. androidagent ich nie zastępuje."));
+                primary(AppLanguage.t("Review permissions", "Przegląd uprawnień"), v -> PermissionGuide.open(this));
+                secondary(AppLanguage.t("Next", "Dalej"), v -> go(TRY));
                 break;
             case TRY:
                 boolean account = SetupState.agentReady(this, Prefs.backend(this));
-                header(account ? "Ready to chat" : "Start with your phone",
-                        account ? "The client is installed and signed in." : "Local phone status is also available before logging in.");
+                header(account ? AppLanguage.t("Ready to chat", "Gotowy do rozmowy") : AppLanguage.t("Start with your phone", "Zacznij od telefonu"),
+                        account ? AppLanguage.t("The client is installed and signed in.", "Klient jest przygotowany i zalogowany do konta.") : AppLanguage.t("Local phone status is also available before logging in.", "Lokalny stan telefonu jest dostępny także przed logowaniem."));
                 body.addView(statusPreview(), gap(22));
-                note("/status reads the phone's status locally without contacting a model.");
-                if (!account) note("To talk to Codex or Claude Code, open the environment and sign in to the selected account.");
-                primary("Check your phone status", v -> {
+                note(AppLanguage.t("/status reads the phone's status locally without contacting a model.", "Komenda /status odczytuje stan telefonu lokalnie. Ten wynik nie jest odpowiedzią modelu."));
+                if (!account) note(AppLanguage.t("To talk to Codex or Claude Code, open the environment and sign in to the selected account.", "Aby rozmawiać z Codexem lub Claude Code, otwórz środowisko i zaloguj się do wybranego konta."));
+                primary(AppLanguage.t("Check your phone status", "Sprawdź stan telefonu"), v -> {
                     Prefs.setOnboarded(this, true);
                     Sessions.Session session = ChatHub.get(this).create(Prefs.backend(this));
                     ChatHub.get(this).select(session);
@@ -260,7 +260,7 @@ public class OnboardingActivity extends Screen {
                     startActivity(new Intent(this, ChatActivity.class).putExtra("id", session.id).putExtra("draft", "/status"));
                     finish();
                 });
-                secondary("Go to chats", v -> finishGuide());
+                secondary(AppLanguage.t("Go to chats", "Przejdź do rozmów"), v -> finishGuide());
                 break;
             default: break;
         }
@@ -273,22 +273,22 @@ public class OnboardingActivity extends Screen {
         sp.topMargin = dp(this, 28);
         body.addView(spark, sp);
         Motion.pop(spark, 80);
-        TextView title = title(this, "Meet androidagent", 30);
+        TextView title = title(this, AppLanguage.t("Meet androidagent", "Poznaj androidagent"), 30);
         title.setAccessibilityHeading(true);
         title.setPadding(0, dp(this, 22), 0, dp(this, 6));
         body.addView(title);
-        body.addView(text(this, "Codex and Claude Code on your phone.", 16, MUTED));
-        LinearLayout box = terminalBox(this, "what you get", Theme.withAlpha(FAINT, 0xC0));
+        body.addView(text(this, AppLanguage.t("Codex and Claude Code on your phone.", "Codex i Claude Code na Twoim telefonie."), 16, MUTED));
+        LinearLayout box = terminalBox(this, AppLanguage.t("what you get", "co dostajesz"), Theme.withAlpha(FAINT, 0xC0));
         box.setPadding(dp(this, 16), dp(this, 20), dp(this, 16), dp(this, 6));
-        feature(box, R.drawable.ms_terminal, "Built-in environment",
-                "One application contains its own terminal environment, files and phone tools. You do not have to install a separate Termux application.");
-        feature(box, R.drawable.ms_shield_person, "Your account",
-                "The official clients need an internet connection and your account. Setup is automatic. Sign in yourself through the provider's official website.");
-        feature(box, R.drawable.ms_phone, "Optional control",
-                "The screen control is optional. You can choose system permissions in Android settings.");
+        feature(box, R.drawable.ms_terminal, AppLanguage.t("Built-in environment", "Własne środowisko"),
+                AppLanguage.t("One application contains its own terminal environment, files and phone tools. You do not have to install a separate Termux application.", "Jedna aplikacja zawiera własne środowisko terminalowe, pliki i narzędzia telefonu. Nie musisz instalować osobnej aplikacji Termux."));
+        feature(box, R.drawable.ms_shield_person, AppLanguage.t("Your account", "Twoje konto"),
+                AppLanguage.t("The official clients need an internet connection and your account. Setup is automatic. Sign in yourself through the provider's official website.", "Oficjalne klienty wymagają internetu i Twojego konta. Przygotowanie narzędzi jest automatyczne, a logowanie wykonujesz samodzielnie przez oficjalną stronę."));
+        feature(box, R.drawable.ms_phone, AppLanguage.t("Optional control", "Sterowanie opcjonalne"),
+                AppLanguage.t("The screen control is optional. You can choose system permissions in Android settings.", "Sterowanie ekranem jest opcjonalne. Uprawnienia systemowe wybierasz w ustawieniach Androida."));
         body.addView(box, gap(26));
         Motion.stagger(box, 160, 60);
-        primary("Get started", v -> go(BRAIN));
+        primary(AppLanguage.t("Get started", "Zaczynamy"), v -> go(BRAIN));
     }
 
     private void feature(LinearLayout box, int icon, String title, String text) {
@@ -311,12 +311,12 @@ public class OnboardingActivity extends Screen {
     }
 
     private void brain() {
-        header("Select agent", "You can change the default selection in the settings and add the second client.");
+        header(AppLanguage.t("Select agent", "Wybierz agenta"), AppLanguage.t("You can change the default selection in the settings and add the second client.", "Możesz zmienić domyślny wybór w ustawieniach i dodać drugiego klienta."));
         int index = 0;
         for (String[] option : new String[][]{
-                {"codex", "Codex", "Official client with your ChatGPT account."},
-                {"claude", "Claude Code", "Official client with your Claude account."},
-                {"both", "Both", "Codex remains the default agent for new chats."}}) {
+                {"codex", "Codex", AppLanguage.t("Official client with your ChatGPT account.", "Oficjalny klient z Twoim kontem ChatGPT.")},
+                {"claude", "Claude Code", AppLanguage.t("Official client with your Claude account.", "Oficjalny klient z Twoim kontem Claude.")},
+                {"both", AppLanguage.t("Both", "Obaj"), AppLanguage.t("Codex remains the default agent for new chats.", "Codex pozostaje domyślnym agentem nowych rozmów.")}}) {
             boolean selected = option[0].equals(Prefs.agents(this));
             LinearLayout card = row(this);
             card.setPadding(dp(this, 14), dp(this, 14), dp(this, 14), dp(this, 14));
@@ -345,7 +345,7 @@ public class OnboardingActivity extends Screen {
             col.addView(d);
             card.addView(col, weight1());
             card.addView(radio(selected), new LinearLayout.LayoutParams(dp(this, 22), dp(this, 22)));
-            card.setContentDescription(option[1] + (selected ? ", selected" : ""));
+            card.setContentDescription(option[1] + (selected ? AppLanguage.t(", selected", ", wybrany") : ""));
             card.setOnClickListener(v -> {
                 if (selected) return;
                 Prefs.setAgents(this, option[0]);
@@ -358,7 +358,7 @@ public class OnboardingActivity extends Screen {
             body.addView(card, params);
             index++;
         }
-        primary("Next", v -> go(ENVIRONMENT));
+        primary(AppLanguage.t("Next", "Dalej"), v -> go(ENVIRONMENT));
     }
 
     private View radio(boolean on) {
@@ -375,11 +375,11 @@ public class OnboardingActivity extends Screen {
 
     private void environment() {
         EmbeddedRuntime runtime = EmbeddedRuntime.get(this);
-        header("Built-in environment", "The terminal and official clients run inside androidagent.");
+        header(AppLanguage.t("Built-in environment", "Wbudowane środowisko"), AppLanguage.t("The terminal and official clients run inside androidagent.", "Terminal i oficjalni klienci działają wewnątrz androidagent."));
         boolean ready = runtime.ready(), busy = runtime.busy();
         boolean failed = runtime.error() != null && !runtime.error().isEmpty();
-        String status = ready ? "Environment ready" : runtime.status();
-        if (status == null || status.isEmpty()) status = "The environment is waiting to be prepared.";
+        String status = ready ? AppLanguage.t("Environment ready", "Środowisko gotowe") : runtime.status();
+        if (status == null || status.isEmpty()) status = AppLanguage.t("The environment is waiting to be prepared.", "Środowisko oczekuje na przygotowanie.");
         LinearLayout box = terminalBox(this, "~/.buddy", ready ? Theme.withAlpha(OK, 0xB0) : busy ? Theme.withAlpha(ACCENT, 0xB0) : Theme.withAlpha(FAINT, 0xC0));
         box.setPadding(dp(this, 16), dp(this, 20), dp(this, 16), dp(this, 16));
         LinearLayout line = row(this);
@@ -408,7 +408,7 @@ public class OnboardingActivity extends Screen {
             box.addView(error, full());
         }
         body.addView(box, gap(22));
-        note("Open the environment panel to see progress, re-download or open files and terminal. Preparing the environment does not replace logging into your account.");
+        note(AppLanguage.t("Open the environment panel to see progress, re-download or open files and terminal. Preparing the environment does not replace logging into your account.", "Otwórz panel środowiska, aby zobaczyć postęp, ponowić pobieranie lub otworzyć pliki i terminal. Przygotowanie środowiska nie zastępuje logowania do konta."));
         for (String backend : wanted(this)) {
             boolean installed = SetupState.agentInstalled(this, backend);
             boolean signed = SetupState.agentReady(this, backend);
@@ -419,13 +419,13 @@ public class OnboardingActivity extends Screen {
             LinearLayout col = column(this);
             col.setPadding(dp(this, 12), 0, 0, 0);
             col.addView(title(this, name, 15));
-            TextView s = monoText(this, signed ? "installed · signed in"
-                    : installed ? "installed · sign-in required" : "setup required", 11, signed ? OK : installed ? WARN : FAINT);
+            TextView s = monoText(this, signed ? AppLanguage.t("installed · signed in", "zainstalowany · zalogowany")
+                    : installed ? AppLanguage.t("installed · sign-in required", "zainstalowany · wymaga logowania") : AppLanguage.t("setup required", "jeszcze nieprzygotowany"), 11, signed ? OK : installed ? WARN : FAINT);
             s.setPadding(0, dp(this, 2), 0, 0);
             col.addView(s);
             head.addView(col, weight1());
             card.addView(head, full());
-            Button login = button(this, signed ? "Check account" : installed ? "Sign in" : "Set up client", false);
+            Button login = button(this, signed ? AppLanguage.t("Check account", "Sprawdź konto") : installed ? AppLanguage.t("Sign in", "Zaloguj się") : AppLanguage.t("Set up client", "Przygotuj klienta"), false);
             login.setOnClickListener(v -> {
                 if (signed) ping();
                 else if (installed) TermuxSetup.signIn(this, backend);
@@ -436,8 +436,8 @@ public class OnboardingActivity extends Screen {
             card.addView(login, lp);
             body.addView(card, gap(12));
         }
-        primary(busy ? "Show progress" : "Open environment", v -> EmbeddedRuntime.open(this));
-        secondary("Next", v -> go(PERMISSIONS));
+        primary(busy ? AppLanguage.t("Show progress", "Pokaż postęp") : AppLanguage.t("Open environment", "Otwórz środowisko"), v -> EmbeddedRuntime.open(this));
+        secondary(AppLanguage.t("Next", "Dalej"), v -> go(PERMISSIONS));
     }
 
     /** A dark terminal panel previewing what /status does. */
@@ -446,9 +446,9 @@ public class OnboardingActivity extends Screen {
         append(sb, "› ", ACCENT);
         append(sb, "/status\n", CODE_TEXT);
         append(sb, "└ ", CODE_MUTED);
-        append(sb, "Local status: battery, memory, network\n", CODE_MUTED);
+        append(sb, AppLanguage.t("Local status: battery, memory, network\n", "Odczyt lokalny: bateria, pamięć, sieć\n"), CODE_MUTED);
         append(sb, "└ ", CODE_MUTED);
-        append(sb, "no model and no login", CODE_MUTED);
+        append(sb, AppLanguage.t("no model and no login", "bez modelu i bez logowania"), CODE_MUTED);
         TextView t = terminalText(this, "");
         t.setText(sb);
         t.setTextIsSelectable(false);

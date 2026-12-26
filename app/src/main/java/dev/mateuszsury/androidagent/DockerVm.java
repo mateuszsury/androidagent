@@ -29,7 +29,7 @@ final class DockerVm {
     private volatile Process process;
     private volatile int epoch;
     private volatile int stoppedEpoch;
-    volatile String state = "stopped", detail = "Ready to start";
+    volatile String state = "stopped", detail = AppLanguage.t("Ready to start", "Gotowy do uruchomienia");
     volatile JSONObject guest = new JSONObject();
     private volatile String console = "";
     private final String token;
@@ -100,7 +100,7 @@ final class DockerVm {
             McpHost.get(context).requireReady();
             if (alive() || "preparing".equals(state) || "booting".equals(state) || "stopping".equals(state)) return;
             generation = ++epoch; startAttempts++;
-            state = "preparing"; detail = "Preparation of the environment"; console = "";
+            state = "preparing"; detail = AppLanguage.t("Preparation of the environment", "Przygotowywanie środowiska"); console = "";
             guest = new JSONObject(); lastGuestResponse = 0; lastProbeError = "";
             ramMb = Math.max(512, Math.min(2048, ram)); vcpus = Math.max(1, Math.min(2, cores));
             log = new DockerDiagnostics(new File(directory, "diagnostics"), token);
@@ -108,10 +108,10 @@ final class DockerVm {
         }
         boolean processStarted = false;
         try {
-            if (!"arm64-v8a".equals(abi) && !"x86_64".equals(abi)) throw new IOException("Requires an ARM64 or x86_64 phone");
+            if (!"arm64-v8a".equals(abi) && !"x86_64".equals(abi)) throw new IOException(AppLanguage.t("Requires an ARM64 or x86_64 phone", "Wymagany telefon ARM64 lub x86_64"));
             File nativeDir = new File(context.getApplicationInfo().nativeLibraryDir);
             File qemu = new File(nativeDir, "libqemu.so"), img = new File(nativeDir, "libqemu_img.so");
-            if (!qemu.isFile() || !img.isFile()) throw new IOException("This APK does not contain QEMU environment. Build a full application variant.");
+            if (!qemu.isFile() || !img.isFile()) throw new IOException(AppLanguage.t("This APK does not contain QEMU environment. Build a full application variant.", "Ten APK nie zawiera środowiska QEMU. Zbuduj pełny wariant aplikacji."));
             final Process running;
             synchronized (preparation) {
             if (epoch != generation) return;
@@ -129,7 +129,7 @@ final class DockerVm {
                 Process create = nativeProcess(Arrays.asList(img.getAbsolutePath(), "create", "-f", "qcow2", "-F", "qcow2",
                         "-b", new File(directory, "base.qcow2").getAbsolutePath(), overlay.getAbsolutePath())).redirectOutput(creationLog).start();
                 if (!create.waitFor(30, TimeUnit.SECONDS) || create.exitValue() != 0) {
-                    create.destroyForcibly(); throw new IOException("Could not create disk: " + readBounded(new FileInputStream(creationLog), 8192));
+                    create.destroyForcibly(); throw new IOException(AppLanguage.t("Could not create disk: ", "Nie można utworzyć dysku: ") + readBounded(new FileInputStream(creationLog), 8192));
                 }
             }
             ArrayList<String> args = new ArrayList<>();
@@ -165,9 +165,9 @@ final class DockerVm {
                 if (epoch != generation) return;
                 ProcessBuilder pb = nativeProcess(shell);
                 File pidFile=new File(directory,"vm.pid");
-                if(pidFile.exists()&&!pidFile.delete())throw new IOException("Could not prepare environment process file");
+                if(pidFile.exists()&&!pidFile.delete())throw new IOException(AppLanguage.t("Could not prepare environment process file", "Nie można przygotować pliku procesu środowiska"));
                 pb.environment().put("AA_PID_FILE", pidFile.getAbsolutePath());
-                process = pb.start(); processStarted = true; running = process; state = "booting"; detail = "Running Linux and Docker";
+                process = pb.start(); processStarted = true; running = process; state = "booting"; detail = AppLanguage.t("Running Linux and Docker", "Uruchamianie Linuxa i Dockera");
                 bootStarted = SystemClock.elapsedRealtime();
                 log.append("ANDROID_HOST_PROCESS_STARTED epoch_ms=" + System.currentTimeMillis()
                     + " monotonic_ms=" + bootStarted + " ram_mb=" + ramMb + " vcpus=" + vcpus + "\n");
@@ -209,12 +209,12 @@ final class DockerVm {
                         guest = result;
                         JSONObject startup = result.optJSONObject("startup");
                         if (startup != null) log.noteStartup(startup);
-                        if (startup != null && "error".equals(startup.optString("stage"))) startupError = startup.optString("detail", "Docker Engine startup failed");
-                        if (result.optBoolean("ready")) { state = "ready"; detail = "Docker works on the phone"; }
+                        if (startup != null && "error".equals(startup.optString("stage"))) startupError = startup.optString("detail", AppLanguage.t("Docker Engine startup failed", "Błąd rozruchu Docker Engine"));
+                        if (result.optBoolean("ready")) { state = "ready"; detail = AppLanguage.t("Docker works on the phone", "Docker działa na telefonie"); }
                         // A busy engine can miss one short heartbeat while a
                         // build is running. Its supervisor publishes failures
                         // explicitly; do not reject cancellation due to jitter.
-                        else if (!"ready".equals(state)) { state = "booting"; detail = startup == null ? "Running Linux and Docker" : startup.optString("detail", "Starting Docker"); }
+                        else if (!"ready".equals(state)) { state = "booting"; detail = startup == null ? AppLanguage.t("Running Linux and Docker", "Uruchamianie Linuxa i Dockera") : startup.optString("detail", AppLanguage.t("Starting Docker", "Uruchamianie Dockera")); }
                     }
                 } catch (Exception error) {
                     synchronized (lifecycle) {
@@ -230,16 +230,16 @@ final class DockerVm {
                 if (startupError != null) {
                     captureGuestDiagnostics(log, generation, running);
                     log.finish("guest_startup_error", null, startupError);
-                    throw new IOException(startupError + ". Startup diagnostics were saved.");
+                    throw new IOException(startupError + AppLanguage.t(". Startup diagnostics were saved.", ". Zachowano diagnostykę rozruchu."));
                 }
                 if (!"ready".equals(state) && SystemClock.elapsedRealtime() > deadline) {
                     captureGuestDiagnostics(log, generation, running);
-                    log.finish("host_startup_timeout", null, "Android boot limit");
-                    throw new IOException("Linux did not start Docker within the time limit. Startup diagnostics were saved.");
+                    log.finish("host_startup_timeout", null, AppLanguage.t("Android boot limit", "Limit rozruchu Androida"));
+                    throw new IOException(AppLanguage.t("Linux did not start Docker within the time limit. Startup diagnostics were saved.", "Linux nie uruchomił Dockera w wyznaczonym czasie. Zachowano diagnostykę rozruchu."));
                 }
                 Thread.sleep(2000);
             }
-            if (epoch == generation) throw new IOException("The environment has stopped " + console.substring(Math.max(0, console.length() - 1000)));
+            if (epoch == generation) throw new IOException(AppLanguage.t("The environment has stopped ", "Środowisko zakończyło działanie. ") + console.substring(Math.max(0, console.length() - 1000)));
         } catch (Exception e) {
             synchronized (lifecycle) {
                 if (epoch == generation) {
@@ -259,14 +259,14 @@ final class DockerVm {
     }
 
     JSONObject diagnostics(int offset, int limit) throws Exception {
-        if (offset < 0 || limit < 1 || limit > 32768) throw new IllegalArgumentException("offset >= 0; limit must be 1–32768 bytes");
+        if (offset < 0 || limit < 1 || limit > 32768) throw new IllegalArgumentException(AppLanguage.t("offset >= 0; limit must be 1–32768 bytes", "offset >= 0; limit musi wynosić 1–32768 bajtów"));
         DockerDiagnostics current = diagnostics;
         return current.read(offset, limit).put("metadata", current.status());
     }
 
     JSONObject exportDiagnostics() throws Exception {
         DockerDiagnostics current = diagnostics;
-        if (!current.status().optBoolean("available")) throw new IOException("No log saved, start the environment first.");
+        if (!current.status().optBoolean("available")) throw new IOException(AppLanguage.t("No log saved, start the environment first.", "Brak zapisanego dziennika. Najpierw uruchom środowisko."));
         File dir = new File(context.getFilesDir(), "docker-exports"); dir.mkdirs();
         String id = UUID.randomUUID().toString().replace("-", "") + ".txt";
         File target = new File(dir, id);
@@ -297,54 +297,54 @@ final class DockerVm {
         boolean preserveDisk = new File(directory, "user.qcow2").exists();
         JSONObject current = new JSONObject(manifest);
         if (preserveDisk) {
-            if (!marker.isFile()) throw new IOException("Unable to confirm the version of the saved disk. Save results before changing the environment.");
+            if (!marker.isFile()) throw new IOException(AppLanguage.t("Unable to confirm the version of the saved disk. Save results before changing the environment.", "Nie można potwierdzić wersji zapisanego dysku. Zachowaj wyniki przed zmianą środowiska."));
             JSONObject previous = new JSONObject(readBounded(new FileInputStream(marker), 16384));
             JSONObject priorFiles = previous.getJSONObject("files"), nextFiles = current.getJSONObject("files");
             // Never replace a QCOW2 backing image underneath existing user
             // sectors. 0.4.3 changes only the owned guest runtime in initramfs.
             for (String name : Arrays.asList("base.qcow2.gz", "vmlinuz-virt")) {
                 if (!nextFiles.getString(name).equals(priorFiles.optString(name)))
-                    throw new IOException("This update uses a different disk base. Export your results first. Your disk was not changed.");
+                    throw new IOException(AppLanguage.t("This update uses a different disk base. Export your results first. Your disk was not changed.", "Ta aktualizacja zmienia bazę dysku. Najpierw zachowaj wyniki; dysk nie został zmieniony."));
             }
             if (!new File(directory, "base.qcow2").isFile() || !new File(directory, "vmlinuz-virt").isFile())
-                throw new IOException("The saved disk's base is missing. The user disk is still intact.");
-            detail = "Updating Docker supervision while keeping the disk and projects";
+                throw new IOException(AppLanguage.t("The saved disk's base is missing. The user disk is still intact.", "Brakuje bazy zapisanego dysku. Dysk użytkownika pozostaje zachowany."));
+            detail = AppLanguage.t("Updating Docker supervision while keeping the disk and projects", "Aktualizowanie nadzoru Dockera z zachowaniem dysku i projektów");
         }
         long needed = (preserveDisk ? 64L : 1024L) * 1024 * 1024;
         if (directory.getUsableSpace() < needed) throw new IOException(preserveDisk
-                ? "Updating Docker supervision requires at least 64 MB of free space."
-                : "Preparation of the environment requires at least 1 GB of free space.");
+                ? AppLanguage.t("Updating Docker supervision requires at least 64 MB of free space.", "Aktualizacja nadzoru Dockera wymaga co najmniej 64 MB wolnego miejsca.")
+                : AppLanguage.t("Preparation of the environment requires at least 1 GB of free space.", "Przygotowanie środowiska wymaga co najmniej 1 GB wolnego miejsca."));
         JSONObject files = new JSONObject(manifest).getJSONObject("files");
         for (String name : Arrays.asList("base.qcow2.gz", "vmlinuz-virt", "initramfs-virt")) {
             if (preserveDisk && !"initramfs-virt".equals(name)) continue;
             if (epoch != generation) return;
-            detail = "Extracting Linux environment";
+            detail = AppLanguage.t("Extracting Linux environment", "Rozpakowywanie środowiska Linux");
             File part = new File(directory, name + ".part");
             MessageDigest hash = MessageDigest.getInstance("SHA-256");
             try (InputStream in = context.getAssets().open(asset + name); FileOutputStream out = new FileOutputStream(part)) {
                 byte[] buffer = new byte[65536]; int n;
                 while ((n = in.read(buffer)) != -1) {
-                    if (epoch != generation) throw new IOException("Preparation interrupted");
+                    if (epoch != generation) throw new IOException(AppLanguage.t("Preparation interrupted", "Przerwano przygotowanie"));
                     hash.update(buffer, 0, n); out.write(buffer, 0, n);
                 }
                 out.getFD().sync();
             }
-            if (!hex(hash.digest()).equals(files.getString(name))) { part.delete(); throw new IOException("Environment SHA-256 checksum does not match"); }
+            if (!hex(hash.digest()).equals(files.getString(name))) { part.delete(); throw new IOException(AppLanguage.t("Environment SHA-256 checksum does not match", "Nieprawidłowa suma SHA256 środowiska")); }
             if (name.endsWith(".gz")) {
                 File unpacked = new File(directory, "base.qcow2.part");
                 try (InputStream in = new GZIPInputStream(new FileInputStream(part), 65536); FileOutputStream out = new FileOutputStream(unpacked)) {
                     byte[] buffer = new byte[65536]; int n; long total=0;
                     while ((n=in.read(buffer))!=-1) {
-                        if(epoch!=generation)throw new IOException("Preparation interrupted");
-                        total+=n;if(total>1024L*1024*1024)throw new IOException("The image exceeds the unpackage limit");
-                        out.write(buffer,0,n);detail="Extracting Linux: "+(total/1048576)+" MB";
+                        if(epoch!=generation)throw new IOException(AppLanguage.t("Preparation interrupted", "Przerwano przygotowanie"));
+                        total+=n;if(total>1024L*1024*1024)throw new IOException(AppLanguage.t("The image exceeds the unpackage limit", "Obraz przekracza limit rozpakowania"));
+                        out.write(buffer,0,n);detail=AppLanguage.t("Extracting Linux: ", "Rozpakowywanie Linuxa: ")+(total/1048576)+" MB";
                     }
                     out.getFD().sync();
                 }
                 if (epoch != generation) return;
-                if (!unpacked.renameTo(new File(directory, "base.qcow2"))) throw new IOException("Unable to save Linux image");
+                if (!unpacked.renameTo(new File(directory, "base.qcow2"))) throw new IOException(AppLanguage.t("Unable to save Linux image", "Nie można zapisać obrazu Linuxa"));
                 part.delete();
-            } else if (!part.renameTo(new File(directory, name))) throw new IOException("Unable to save kernel");
+            } else if (!part.renameTo(new File(directory, name))) throw new IOException(AppLanguage.t("Unable to save kernel", "Nie można zapisać kernela"));
         }
         if (epoch != generation) return;
         copyAssets(asset + "qemu", new File(directory, "qemu"));
@@ -353,7 +353,7 @@ final class DockerVm {
         try (FileOutputStream out = new FileOutputStream(markerPart)) {
             out.write(manifest.getBytes(StandardCharsets.UTF_8)); out.getFD().sync();
         }
-        if (!markerPart.renameTo(marker)) throw new IOException("Could not save the environment version");
+        if (!markerPart.renameTo(marker)) throw new IOException(AppLanguage.t("Could not save the environment version", "Nie można zapisać wersji środowiska"));
         java.io.FileDescriptor installedDirectory = android.system.Os.open(directory.getAbsolutePath(), android.system.OsConstants.O_RDONLY, 0);
         try { android.system.Os.fsync(installedDirectory); } finally { android.system.Os.close(installedDirectory); }
     }
@@ -375,10 +375,10 @@ final class DockerVm {
             if(!task.matches("[a-f0-9]{32}"))throw new IllegalArgumentException("Invalid task id");
             UsbDocker.closeTask(context,task);
         }
-        if (!"ready".equals(state)) throw new IOException("Open Docker in androidagent and start the environment. " + detail);
+        if (!"ready".equals(state)) throw new IOException(AppLanguage.t("Open Docker in androidagent and start the environment. ", "Otwórz Docker w androidagent i uruchom środowisko. ") + detail);
         final int generation = epoch;
         JSONObject result = requestRaw(args, 60000);
-        if (generation != epoch) throw new IOException("The environment has been stopped");
+        if (generation != epoch) throw new IOException(AppLanguage.t("The environment has been stopped", "Środowisko zostało zatrzymane"));
         published(args.optString("op"), result, generation);
         return result;
     }
@@ -464,7 +464,7 @@ final class DockerVm {
      * 18800–18899, preferring 18800 + (guest − 8080). A setting change re-binds the forward.
      */
     private Forward forward(int guestPort, int generation) throws Exception {
-        if (guestPort < GUEST_PREVIEW_FIRST || guestPort > GUEST_PREVIEW_LAST) throw new IOException("Invalid Linux preview port: " + guestPort);
+        if (guestPort < GUEST_PREVIEW_FIRST || guestPort > GUEST_PREVIEW_LAST) throw new IOException(AppLanguage.t("Invalid Linux preview port: ", "Nieprawidłowy port podglądu w Linuxie: ") + guestPort);
         String bind = lanExposure(context) ? "0.0.0.0" : "127.0.0.1";
         synchronized (forwarding) {
             if (forwardGeneration != generation) { forwards.clear(); forwardRetry.clear(); forwardGeneration = generation; }
@@ -481,11 +481,11 @@ final class DockerVm {
             Set<Integer> taken = new HashSet<>();
             for (Forward f : forwards.values()) taken.add(f.host);
             int preferred = HOST_PREVIEW_FIRST + guestPort - GUEST_PREVIEW_FIRST;
-            String failure = "No free port " + HOST_PREVIEW_FIRST + "–" + HOST_PREVIEW_LAST + " for preview";
+            String failure = AppLanguage.t("No free port ", "Brak wolnego portu ") + HOST_PREVIEW_FIRST + "–" + HOST_PREVIEW_LAST + AppLanguage.t(" for preview", " dla podglądu");
             for (int n = 0; n <= HOST_PREVIEW_LAST - HOST_PREVIEW_FIRST; n++) {
                 int host = HOST_PREVIEW_FIRST + (preferred - HOST_PREVIEW_FIRST + n) % (HOST_PREVIEW_LAST - HOST_PREVIEW_FIRST + 1);
                 if (taken.contains(host)) continue;
-                if (epoch != generation) throw new IOException("The environment has been stopped");
+                if (epoch != generation) throw new IOException(AppLanguage.t("The environment has been stopped", "Środowisko zostało zatrzymane"));
                 String reply = hmp("hostfwd_add " + NETDEV + " tcp:" + bind + ":" + host + "-:" + guestPort);
                 if (reply.isEmpty()) {
                     Forward added = new Forward(guestPort, host, bind, false);
@@ -555,7 +555,7 @@ final class DockerVm {
             int code = connection.getResponseCode();
             String text = readBounded(code == 200 ? connection.getInputStream() : connection.getErrorStream(), 1024 * 1024);
             JSONObject result = new JSONObject(text);
-            if (code != 200 || result.has("error")) throw new IOException(result.optString("error", "Environment error " + code));
+            if (code != 200 || result.has("error")) throw new IOException(result.optString("error", AppLanguage.t("Environment error ", "Błąd środowiska ") + code));
             return result;
         } finally { connection.disconnect(); }
     }
@@ -570,7 +570,7 @@ final class DockerVm {
         return c;
     }
     JSONObject export(String task, String path) throws Exception {
-        if (!"ready".equals(state)) throw new IOException("The environment is stopped");
+        if (!"ready".equals(state)) throw new IOException(AppLanguage.t("The environment is stopped", "Środowisko jest zatrzymane"));
         HttpURLConnection c = connect("/artifact?task=" + URLEncoder.encode(task, "UTF-8") + "&path=" + URLEncoder.encode(path, "UTF-8"), 120000);
         File dir = new File(context.getFilesDir(), "docker-exports"); dir.mkdirs();
         String display = new File(path).getName();
@@ -604,7 +604,7 @@ final class DockerVm {
     void stop(boolean graceful) {
         final int generation;final Process running;
         synchronized (lifecycle) {
-            generation=++epoch;pendingStops++;running=process;state="stopping";detail="Stopping environment";
+            generation=++epoch;pendingStops++;running=process;state="stopping";detail=AppLanguage.t("Stopping environment", "Zatrzymywanie środowiska");
             diagnostics.finish(graceful ? "user_stop" : "forced_stop", null, detail);
         }
         try {
@@ -617,13 +617,13 @@ final class DockerVm {
             synchronized (lifecycle) {
                 // Keep start disabled until every old shutdown request completes.
                 // Otherwise a late HTTP shutdown could reach a new VM on this port.
-                if(epoch==generation) {kill();guest=new JSONObject();detail="Environment stopped";}
+                if(epoch==generation) {kill();guest=new JSONObject();detail=AppLanguage.t("Environment stopped", "Środowisko zatrzymane");}
                 if(--pendingStops==0){stoppedEpoch=epoch;state="stopped";}
             }
         }
     }
     void emergencyStop() {
-        synchronized (lifecycle) { ++epoch;pendingStops++;diagnostics.finish("emergency_stop", null, "Environment interrupted");kill();guest=new JSONObject();state="stopping";detail="Environment interrupted"; }
+        synchronized (lifecycle) { ++epoch;pendingStops++;diagnostics.finish("emergency_stop", null, AppLanguage.t("Environment interrupted", "Przerwano pracę środowiska"));kill();guest=new JSONObject();state="stopping";detail=AppLanguage.t("Environment interrupted", "Przerwano pracę środowiska"); }
         try {UsbDocker.closeVm(context);}
         finally {synchronized (lifecycle) {if(--pendingStops==0){stoppedEpoch=epoch;state="stopped";}}}
     }
@@ -654,20 +654,20 @@ final class DockerVm {
     }
     void reset() throws Exception {
         synchronized (lifecycle) {
-        if (alive() || "preparing".equals(state) || "booting".equals(state) || "stopping".equals(state)) throw new IOException("First stop the environment");
+        if (alive() || "preparing".equals(state) || "booting".equals(state) || "stopping".equals(state)) throw new IOException(AppLanguage.t("First stop the environment", "Najpierw zatrzymaj środowisko"));
         // Only this app-owned disk. Exported files and model accounts live elsewhere.
         File overlay = new File(directory, "user.qcow2");
-        if (overlay.exists() && !overlay.delete()) throw new IOException("Unable to remove disk");
-        guest = new JSONObject(); detail = "Docker task and cache deleted";
+        if (overlay.exists() && !overlay.delete()) throw new IOException(AppLanguage.t("Unable to remove disk", "Nie można usunąć dysku"));
+        guest = new JSONObject(); detail = AppLanguage.t("Docker task and cache deleted", "Usunięto zadania i cache Dockera");
         }
     }
     private static String readBounded(InputStream in, int max) throws IOException {
-        if (in == null) throw new IOException("No response");
+        if (in == null) throw new IOException(AppLanguage.t("No response", "Brak odpowiedzi"));
         try (InputStream stream = in; ByteArrayOutputStream out = new ByteArrayOutputStream()) { copy(stream, out, max); return new String(out.toByteArray(), StandardCharsets.UTF_8); }
     }
     private static void copy(InputStream in, OutputStream out, long max) throws IOException {
         byte[] buffer = new byte[65536]; long count = 0; int n;
-        while ((n = in.read(buffer)) != -1) { count += n; if (count > max) throw new IOException("File exceeds size limit"); out.write(buffer, 0, n); }
+        while ((n = in.read(buffer)) != -1) { count += n; if (count > max) throw new IOException(AppLanguage.t("File exceeds size limit", "Plik przekracza limit rozmiaru")); out.write(buffer, 0, n); }
     }
     private static String hex(byte[] data) { StringBuilder s = new StringBuilder(); for (byte b : data) s.append(String.format(java.util.Locale.ROOT, "%02x", b & 255)); return s.toString(); }
 }

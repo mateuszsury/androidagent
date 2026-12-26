@@ -2,6 +2,7 @@ package dev.mateuszsury.androidagent;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.Context;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -11,8 +12,15 @@ import android.widget.Toast;
 /** Base for Buddy's screens: applies the theme and rebuilds when the appearance settings change. */
 abstract class Screen extends Activity {
     private String themeKey;
+    private String languageKey;
     private boolean resumed;
     private final Handler hostStartup = new Handler(Looper.getMainLooper());
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        languageKey = AppLanguage.get(base);
+        super.attachBaseContext(AppLanguage.wrap(base));
+    }
 
     @Override
     protected void onCreate(Bundle state) {
@@ -26,7 +34,7 @@ abstract class Screen extends Activity {
         super.onResume();
         resumed = true;
         Theme.load(this);
-        if (!Theme.key().equals(themeKey)) recreate();
+        if (!Theme.key().equals(themeKey) || !AppLanguage.get(this).equals(languageKey)) recreate();
         else offerActiveNotifications();
     }
 
@@ -70,7 +78,7 @@ abstract class Screen extends Activity {
                 if (!resumed || isFinishing() || isDestroyed()) return;
                 if (McpHost.get(Screen.this).running()) { action.run(); offerNotifications(); }
                 else if (SystemClock.elapsedRealtime() < deadline) hostStartup.postDelayed(this, 100);
-                else Toast.makeText(Screen.this, "Failed to run tools. Try again.", Toast.LENGTH_LONG).show();
+                else Toast.makeText(Screen.this, AppLanguage.t("Failed to run tools. Try again.", "Nie udało się uruchomić narzędzi. Spróbuj ponownie."), Toast.LENGTH_LONG).show();
             }
         });
     }

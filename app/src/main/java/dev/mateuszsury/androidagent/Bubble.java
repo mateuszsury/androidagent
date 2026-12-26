@@ -227,7 +227,7 @@ final class Bubble implements ChatHub.Listener {
         stopChip.setImageResource(R.drawable.ic_stop);
         stopChip.setScaleType(ImageView.ScaleType.CENTER);
         stopChip.setElevation(dp(4));
-        stopChip.setContentDescription("Stop androidagent");
+        stopChip.setContentDescription(AppLanguage.t("Stop androidagent", "Zatrzymaj androidagent"));
         stopChip.setVisibility(View.GONE);
         stopChip.setOnClickListener(v -> {
             vibrate(25);
@@ -235,7 +235,7 @@ final class Bubble implements ChatHub.Listener {
                 svc.takeBackControl(); // also refuses phone actions from other sessions for a minute
             } else {
                 hub.stopAll();
-                toast("Stopping…");
+                toast(AppLanguage.t("Stopping…", "Zatrzymuję…"));
             }
         });
         LinearLayout column = new LinearLayout(svc);
@@ -342,13 +342,13 @@ final class Bubble implements ChatHub.Listener {
         subtitle.setCompoundDrawableTintList(ColorStateList.valueOf(Ui.FAINT));
         titles.addView(subtitle, Ui.wrap());
         top.addView(titles, Ui.weight1());
-        listButton = panelIcon(R.drawable.ms_forum, "Conversations", Ui.MUTED, v -> toggleSessionList());
+        listButton = panelIcon(R.drawable.ms_forum, AppLanguage.t("Conversations", "Rozmowy"), Ui.MUTED, v -> toggleSessionList());
         top.addView(listButton);
-        top.addView(panelIcon(R.drawable.ms_add, "New chat", Ui.MUTED, v -> newChat(Prefs.backend(svc))));
-        stopButton = panelIcon(R.drawable.ic_stop, "Stop", Ui.ERR, v -> stop());
+        top.addView(panelIcon(R.drawable.ms_add, AppLanguage.t("New chat", "Nowa rozmowa"), Ui.MUTED, v -> newChat(Prefs.backend(svc))));
+        stopButton = panelIcon(R.drawable.ic_stop, AppLanguage.t("Stop", "Zatrzymaj"), Ui.ERR, v -> stop());
         stopButton.setVisibility(View.GONE);
         top.addView(stopButton);
-        top.addView(panelIcon(R.drawable.ms_close, "Close", Ui.MUTED, v -> collapse()));
+        top.addView(panelIcon(R.drawable.ms_close, AppLanguage.t("Close", "Zamknij"), Ui.MUTED, v -> collapse()));
         panel.addView(top, Ui.full());
         panel.addView(Ui.divider(svc));
 
@@ -382,7 +382,7 @@ final class Bubble implements ChatHub.Listener {
         panel.addView(listScroll, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
 
         // Claude Code's permission prompt: a bordered box with the label set into its top edge
-        confirmCard = Ui.terminalBox(svc, "Approval required", Ui.WARN);
+        confirmCard = Ui.terminalBox(svc, AppLanguage.t("Approval required", "Wymaga zgody"), Ui.WARN);
         confirmCard.setPadding(dp(14), dp(18), dp(14), dp(12));
         confirmText = Ui.text(svc, "", 14, Ui.TEXT);
         confirmText.setLineSpacing(dp(2), 1.05f);
@@ -396,14 +396,14 @@ final class Bubble implements ChatHub.Listener {
         };
         cs.addView(confirmText);
         confirmCard.addView(cs, Ui.full());
-        TextView ask = Ui.monoText(svc, "Do you want to continue?", 12, Ui.MUTED);
+        TextView ask = Ui.monoText(svc, AppLanguage.t("Do you want to continue?", "Czy chcesz kontynuować?"), 12, Ui.MUTED);
         ask.setPadding(0, dp(10), 0, dp(10));
         confirmCard.addView(ask, Ui.full());
         LinearLayout row = Ui.row(svc);
         row.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-        Button deny = Ui.outlinedButton(svc, "Reject", Ui.ERR);
+        Button deny = Ui.outlinedButton(svc, AppLanguage.t("Reject", "Odrzuć"), Ui.ERR);
         deny.setOnClickListener(v -> answerConfirm(false));
-        Button approve = Ui.button(svc, "Approve", true);
+        Button approve = Ui.button(svc, AppLanguage.t("Approve", "Zatwierdź"), true);
         approve.setOnClickListener(v -> answerConfirm(true));
         row.addView(deny, Ui.wrap());
         LinearLayout.LayoutParams alp = Ui.wrap();
@@ -420,7 +420,7 @@ final class Bubble implements ChatHub.Listener {
         LinearLayout inputRow = Ui.row(svc);
         inputRow.setGravity(Gravity.BOTTOM);
         inputRow.setPadding(dp(12), dp(6), dp(12), dp(12));
-        input = Ui.input(svc, "Message Claude Code…", false);
+        input = Ui.input(svc, AppLanguage.t("Message Claude Code…", "Napisz do Claude Code…"), false);
         input.setBackground(Ui.focusable(svc, 22));
         input.setPadding(dp(16), dp(11), dp(16), dp(11));
         input.setMaxLines(4);
@@ -433,12 +433,12 @@ final class Bubble implements ChatHub.Listener {
             return true;
         });
         inputRow.addView(input, Ui.weight1());
-        mic = circleButton(R.drawable.ic_mic, "Dictate", Ui.CARD, Ui.OUTLINE, Ui.MUTED);
+        mic = circleButton(R.drawable.ic_mic, AppLanguage.t("Dictate", "Dyktuj"), Ui.CARD, Ui.OUTLINE, Ui.MUTED);
         mic.setOnClickListener(v -> toggleMic());
         LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(dp(44), dp(44));
         mlp.leftMargin = dp(8);
         inputRow.addView(mic, mlp);
-        send = circleButton(R.drawable.ms_arrow_upward, "Send", Ui.ACCENT, 0, Ui.ON_ACCENT);
+        send = circleButton(R.drawable.ms_arrow_upward, AppLanguage.t("Send", "Wyślij"), Ui.ACCENT, 0, Ui.ON_ACCENT);
         send.setOnClickListener(v -> send());
         LinearLayout.LayoutParams sendp = new LinearLayout.LayoutParams(dp(44), dp(44));
         sendp.leftMargin = dp(8);
@@ -691,7 +691,7 @@ final class Bubble implements ChatHub.Listener {
         dismissCircle.setScaleType(ImageView.ScaleType.CENTER);
         dismissCircle.setBackground(electrode(false));
         dismissCircle.setElevation(dp(4));
-        dismissCircle.setContentDescription("Hide bubble");
+        dismissCircle.setContentDescription(AppLanguage.t("Hide bubble", "Ukryj dymek"));
         dismissWindow.addView(dismissCircle, new FrameLayout.LayoutParams(dp(60), dp(60), Gravity.CENTER));
         WindowManager.LayoutParams p = new WindowManager.LayoutParams(dp(110), dp(110),
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
@@ -927,7 +927,7 @@ final class Bubble implements ChatHub.Listener {
         }
         if (!Voice.micAllowed(svc)) {
             // only an activity can ask for the microphone permission
-            toast("Allow microphone access for androidagent, then tap the microphone again.");
+            toast(AppLanguage.t("Allow microphone access for androidagent, then tap the microphone again.", "Zezwól androidagent na mikrofon, a potem stuknij mikrofon ponownie."));
             svc.startActivity(new Intent(svc, MainActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("askMic", true));
             collapse();
@@ -961,10 +961,10 @@ final class Bubble implements ChatHub.Listener {
         hideKeyboard();
         mic.setBackground(circleBackground(Ui.ACCENT, 0));
         mic.setImageTintList(ColorStateList.valueOf(Ui.ON_ACCENT));
-        mic.setContentDescription("Stop dictation");
+        mic.setContentDescription(AppLanguage.t("Stop dictation", "Zakończ dyktowanie"));
         if (micPulse != null) micPulse.cancel();
         micPulse = Motion.pulse(mic, 0.55f, 650);
-        input.setHint("Listening… speak now");
+        input.setHint(AppLanguage.t("Listening… speak now", "Słucham… mów teraz"));
     }
 
     private void micIdle() {
@@ -973,12 +973,12 @@ final class Bubble implements ChatHub.Listener {
         mic.setAlpha(1f);
         mic.setBackground(circleBackground(Ui.CARD, Ui.OUTLINE));
         mic.setImageTintList(ColorStateList.valueOf(Ui.MUTED));
-        mic.setContentDescription("Dictate");
-        input.setHint("Message " + sessions.current.brainName() + "…");
+        mic.setContentDescription(AppLanguage.t("Dictate", "Dyktuj"));
+        input.setHint(AppLanguage.t("Message ", "Napisz do ") + sessions.current.brainName() + "…");
     }
 
     private void stop() {
-        if (!sessions.current.running) toast("Nothing is running in this chat.");
+        if (!sessions.current.running) toast(AppLanguage.t("Nothing is running in this chat.", "W tej rozmowie nic teraz nie działa."));
         else hub.stop(sessions.current);
     }
 
@@ -998,7 +998,7 @@ final class Bubble implements ChatHub.Listener {
             svc.startActivity(new Intent(svc, ChatActivity.class).putExtra("id", ses.id)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (Exception e) {
-            toast("The conversation failed to open.");
+            toast(AppLanguage.t("The conversation failed to open.", "Nie udało się otworzyć rozmowy."));
             return;
         }
         collapse();
@@ -1034,7 +1034,7 @@ final class Bubble implements ChatHub.Listener {
         add.addView(newChatButton("Codex", "codex"), Ui.weight1());
         sessionList.addView(add, Ui.full());
 
-        TextView label = Ui.monoText(svc, ("Chats · " + sessions.all.size()).toUpperCase(Locale.ROOT), 11, Ui.FAINT);
+        TextView label = Ui.monoText(svc, (AppLanguage.t("Chats · ", "Rozmowy · ") + sessions.all.size()).toUpperCase(Locale.ROOT), 11, Ui.FAINT);
         label.setTypeface(Ui.mono(svc, 600));
         label.setLetterSpacing(0.1f);
         label.setAccessibilityHeading(true);
@@ -1067,7 +1067,7 @@ final class Bubble implements ChatHub.Listener {
                 LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(dp(12), dp(12));
                 sp.leftMargin = dp(8);
                 line2.addView(s, sp);
-                String st = ses.status == null || ses.status.isEmpty() ? "working" : ses.status;
+                String st = ses.status == null || ses.status.isEmpty() ? AppLanguage.t("working", "pracuje") : ses.status;
                 TextView w = Ui.single(Ui.monoText(svc, st, 11, Ui.ACCENT_TEXT));
                 w.setPadding(dp(6), 0, 0, 0);
                 line2.addView(w, Ui.weight1());
@@ -1078,7 +1078,7 @@ final class Bubble implements ChatHub.Listener {
             }
             texts.addView(line2, Ui.full());
             row.addView(texts, Ui.weight1());
-            ImageButton del = panelIcon(R.drawable.ms_close, "Delete chat", Ui.FAINT, v -> deleteChat(ses));
+            ImageButton del = panelIcon(R.drawable.ms_close, AppLanguage.t("Delete chat", "Usuń rozmowę"), Ui.FAINT, v -> deleteChat(ses));
             row.addView(del);
             row.setOnClickListener(v -> {
                 hub.select(ses);
@@ -1103,7 +1103,7 @@ final class Bubble implements ChatHub.Listener {
         t.setTypeface(Ui.mono(svc, 600));
         t.setPadding(dp(6), 0, 0, 0);
         b.addView(t, Ui.wrap());
-        b.setContentDescription("New conversation: " + name);
+        b.setContentDescription(AppLanguage.t("New conversation: ", "Nowa rozmowa: ") + name);
         b.setOnClickListener(v -> newChat(backend));
         Motion.press(b);
         return b;
@@ -1124,12 +1124,12 @@ final class Bubble implements ChatHub.Listener {
         int from = Math.max(0, all.size() - PANEL_MESSAGES);
         if (from > 0) addOlderLine();
         if (all.isEmpty()) {
-            emptyView = Ui.emptyState(svc, "New conversation with " + ses.brainName(),
-                    "Ask for something on the phone, such as \"check the battery\" or \"set the alarm at 7:00.\".");
+            emptyView = Ui.emptyState(svc, AppLanguage.t("New conversation with ", "Nowa rozmowa z ") + ses.brainName(),
+                    AppLanguage.t("Ask for something on the phone, such as \"check the battery\" or \"set the alarm at 7:00.\".", "Poproś o coś na telefonie, np. „sprawdź baterię” albo „ustaw budzik na 7:00”."));
             messages.addView(emptyView, Ui.full());
         }
         for (int i = from; i < all.size(); i++) addMessage(all.get(i), false);
-        if (!Voice.listening()) input.setHint("Message " + ses.brainName() + "…");
+        if (!Voice.listening()) input.setHint(AppLanguage.t("Message ", "Napisz do ") + ses.brainName() + "…");
         updateViewing();
         refreshStatus();
         renderStreaming();
@@ -1160,7 +1160,7 @@ final class Bubble implements ChatHub.Listener {
         if (!tag.contentEquals(backendBadge.getText())) backendBadge.setText(tag);
         backendBadge.setTextColor(tone);
         backendBadge.setBackground(rounded(Theme.withAlpha(tone, 0x22), 6, 0, 0));
-        String sub = showingList ? "All chats" : label(ses);
+        String sub = showingList ? AppLanguage.t("All chats", "Wszystkie rozmowy") : label(ses);
         if (!sub.contentEquals(subtitle.getText())) subtitle.setText(sub);
         if (chevronForList == null || chevronForList != showingList) {
             chevronForList = showingList;
@@ -1168,7 +1168,7 @@ final class Bubble implements ChatHub.Listener {
             if (chev != null) chev.setBounds(0, 0, dp(16), dp(16));
             subtitle.setCompoundDrawablesRelative(null, null, chev, null);
         }
-        subtitle.setContentDescription(sub + (showingList ? ", go back to the conversation" : ", show chats"));
+        subtitle.setContentDescription(sub + (showingList ? AppLanguage.t(", go back to the conversation", ", wróć do rozmowy") : AppLanguage.t(", show chats", ", pokaż rozmowy")));
         stopButton.setVisibility(run && !showingList ? View.VISIBLE : View.GONE);
         listButton.setImageTintList(ColorStateList.valueOf(showingList ? Ui.ACCENT_TEXT : Ui.MUTED));
         listButton.setSelected(showingList);
@@ -1295,7 +1295,7 @@ final class Bubble implements ChatHub.Listener {
         pendingConfirm = null;
         confirmCard.setVisibility(View.GONE);
         hub.note(sessions.current, Kind.STEP, approved
-                ? "Approved: " + clip(confirmText.getText().toString(), 80) : "Rejected");
+                ? AppLanguage.t("Approved: ", "Zatwierdzono: ") + clip(confirmText.getText().toString(), 80) : AppLanguage.t("Rejected", "Odrzucono"));
         if (cb != null) cb.onAnswer(approved);
         styleCollapsed();
         refreshStatus();
@@ -1330,11 +1330,11 @@ final class Bubble implements ChatHub.Listener {
     /** Pill, chip, badge, header and status line from the hub's state. */
     private void refreshStatus() {
         running = hub.runningCount() > 0;
-        String text = pendingConfirm != null ? "Waiting for your approval" : hub.pillText();
+        String text = pendingConfirm != null ? AppLanguage.t("Waiting for your approval", "Czeka na Twoją zgodę") : hub.pillText();
         if (controlling && pendingConfirm == null) {
             // a generic "Thinking…" adds nothing next to "in control"; a concrete step does
-            boolean generic = text == null || text.isEmpty() || text.equals("Thinking…") || text.equals("Working…");
-            text = "Controlling the phone" + (generic ? "" : " · " + text);
+            boolean generic = text == null || text.isEmpty() || AppLanguage.either(text,"Thinking…","Myślę…") || AppLanguage.either(text,"Working…","Pracuję…");
+            text = AppLanguage.t("Controlling the phone", "Steruję telefonem") + (generic ? "" : " · " + text);
         }
         String shown = text == null ? "" : text;
         if (!shown.contentEquals(pillText.getText())) pillText.setText(shown);
@@ -1458,7 +1458,7 @@ final class Bubble implements ChatHub.Listener {
     /** A line at the top when older messages are not rendered here. */
     private void addOlderLine() {
         if (olderView != null) return;
-        TextView t = Ui.single(Ui.monoText(svc, "… earlier messages · open in the app", 11, Ui.FAINT));
+        TextView t = Ui.single(Ui.monoText(svc, AppLanguage.t("… earlier messages · open in the app", "… wcześniejsze wiadomości · otwórz w aplikacji"), 11, Ui.FAINT));
         t.setPadding(0, dp(2), 0, dp(10));
         t.setBackgroundResource(Ui.ripple(svc, false));
         final Sessions.Session ses = sessions.current;
@@ -1541,7 +1541,7 @@ final class Bubble implements ChatHub.Listener {
         v.setOnLongClickListener(x -> {
             ClipboardManager cm = svc.getSystemService(ClipboardManager.class);
             cm.setPrimaryClip(ClipData.newPlainText("androidagent", text));
-            toast("Copied");
+            toast(AppLanguage.t("Copied", "Skopiowano"));
             return true;
         });
         return v;
@@ -1580,12 +1580,12 @@ final class Bubble implements ChatHub.Listener {
             int nl = result.indexOf('\n');
             String first = nl < 0 ? result : result.substring(0, nl);
             int more = Math.max(0, meta.optInt("lines", 1) - 1);
-            String line = "└ " + first + (more > 0 ? "  +" + more + " " + Sessions.plural(more, "line", "lines") : "");
+            String line = "└ " + first + (more > 0 ? "  +" + more + " " + AppLanguage.plural(more, "line", "lines", "wiersz", "wiersze", "wierszy") : "");
             TextView r = Ui.single(Ui.monoText(svc, line, 11, err ? Ui.ERR : Ui.FAINT));
             r.setPadding(0, dp(2), 0, 0);
             col.addView(r, Ui.full());
         } else if (run) {
-            TextView r = Ui.single(Ui.monoText(svc, "└ in progress…", 11, Ui.FAINT));
+            TextView r = Ui.single(Ui.monoText(svc, AppLanguage.t("└ in progress…", "└ w toku…"), 11, Ui.FAINT));
             r.setPadding(0, dp(2), 0, 0);
             col.addView(r, Ui.full());
         }
@@ -1671,19 +1671,19 @@ final class Bubble implements ChatHub.Listener {
     }
 
     private static String label(Sessions.Session ses) {
-        return ses.title == null || ses.title.isEmpty() ? "New chat" : ses.title;
+        return ses.title == null || ses.title.isEmpty() ? AppLanguage.t("New chat", "Nowa rozmowa") : ses.title;
     }
 
     /** Short relative time for the chat list. */
     private static String ago(long t) {
         long min = (System.currentTimeMillis() - t) / 60000;
-        if (min < 1) return "now";
-        if (min < 60) return min + " min ago";
+        if (min < 1) return AppLanguage.t("now", "teraz");
+        if (min < 60) return min + AppLanguage.t(" min ago", " min temu");
         long h = min / 60;
-        if (h < 24) return h + (h == 1 ? " hour ago" : " hours ago");
+        if (h < 24) return h + (h == 1 ? AppLanguage.t(" hour ago", " godz. temu") : AppLanguage.t(" hours ago", " godz. temu"));
         long days = h / 24;
-        if (days == 1) return "yesterday";
-        if (days < 7) return days + " days ago";
+        if (days == 1) return AppLanguage.t("yesterday", "wczoraj");
+        if (days < 7) return days + AppLanguage.t(" days ago", " dni temu");
         return new java.text.SimpleDateFormat("d.MM.yyyy", Locale.ROOT).format(new java.util.Date(t));
     }
 

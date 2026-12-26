@@ -624,6 +624,31 @@ public class AndroidAgentTests extends Instrumentation {
         launch(DeviceActivity.class);
         NotificationRegressionChecks.freshConsentDenialKeepsToolsRunning(this, current, ui);
       });
+    test("language: English default, Polish selection and permission preservation", () -> {
+      SharedPreferences prefs = app.getSharedPreferences("app_language", Context.MODE_PRIVATE);
+      boolean had = prefs.contains("language");
+      String old = AppLanguage.get(app);
+      int permissionCount = PermissionGuide.read(app).enabledCount();
+      try {
+        prefs.edit().remove("language").commit();
+        AppLanguage.initialize(app);
+        check("en".equals(AppLanguage.get(app)), "English must be default regardless of system locale");
+        launch(MainActivity.class);
+        check(find("Chat history") != null, "English home accessibility text missing");
+        check(AppLanguage.set(app, "pl"), "Could not persist Polish selection");
+        launch(MainActivity.class);
+        check(find("Historia rozmów") != null, "Polish home accessibility text missing");
+        check("Język".equals(AppLanguage.text(app, R.string.app_language_title)), "Polish resource missing");
+        check("rozmów".equals(AppLanguage.plural(12,"chat","chats","rozmowa","rozmowy","rozmów")), "Polish plural rule");
+        check(AppLanguage.set(app, "en"), "Could not restore English selection");
+        launch(MainActivity.class);
+        check(find("Chat history") != null, "English after switch missing");
+        check(permissionCount == PermissionGuide.read(app).enabledCount(), "Language selection changed permissions");
+      } finally {
+        if (had) prefs.edit().putString("language", old).commit(); else prefs.edit().remove("language").commit();
+        AppLanguage.initialize(app);
+      }
+    });
     test("permissions: real state and native consent routes", () -> PermissionRegressionChecks.readOnlyStateAndNativeRoutes(app));
     test("permissions: FlowMesh is never mistaken for our service", () -> PermissionRegressionChecks.accessibilityRecognitionIsScoped(app));
     test("permissions: screen refresh preserves existing consent", () -> {launch(PermissionsActivity.class);PermissionRegressionChecks.screenRefreshAndNativeAccessibilityRoute(this,current);});

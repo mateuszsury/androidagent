@@ -47,7 +47,7 @@ final class Sessions {
         /** Text for places that can't show attachments (bubble panel, previews). */
         String label() {
             if (files.isEmpty()) return text;
-            String n = files.size() == 1 ? "📎 " + Attachments.name(files.get(0)) : "📎 " + files.size() + " " + plural(files.size(), "attachment", "attachments");
+            String n = files.size() == 1 ? "📎 " + Attachments.name(files.get(0)) : "📎 " + files.size() + " " + AppLanguage.plural(files.size(), "attachment", "attachments", "załącznik", "załączniki", "załączników");
             return text.isEmpty() ? n : n + "\n" + text;
         }
     }
@@ -89,7 +89,7 @@ final class Sessions {
         }
 
         String label() {
-            return title.isEmpty() ? "New chat" : title;
+            return title.isEmpty() ? AppLanguage.t("New chat", "Nowa rozmowa") : title;
         }
     }
 

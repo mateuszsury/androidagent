@@ -25,15 +25,15 @@ final class RuntimeProcess {
     static Process start(ProcessBuilder source) throws IOException {
         String temporaryPath = source.environment().get("PROOT_TMP_DIR");
         if (temporaryPath == null || temporaryPath.isEmpty())
-            throw new IOException("Missing private runtime process directory");
+            throw new IOException(AppLanguage.t("Missing private runtime process directory", "Brak prywatnego katalogu procesu środowiska"));
         File directory = new File(temporaryPath).getCanonicalFile();
         try {
             if (!directory.isDirectory() || Os.stat(directory.getPath()).st_uid != android.os.Process.myUid())
-                throw new IOException("Process directory does not belong to the application");
+                throw new IOException(AppLanguage.t("Process directory does not belong to the application", "Katalog procesu nie należy do aplikacji"));
         } catch (android.system.ErrnoException error) {
-            throw new IOException("Could not verify the process directory", error);
+            throw new IOException(AppLanguage.t("Could not verify the process directory", "Nie można sprawdzić katalogu procesu"), error);
         }
-        if (source.command().isEmpty()) throw new IOException("No runtime program specified");
+        if (source.command().isEmpty()) throw new IOException(AppLanguage.t("No runtime program specified", "Brak programu środowiska"));
         File marker = File.createTempFile("runtime-", ".pid", directory);
         try {
             Os.chmod(marker.getPath(), 0600);
@@ -61,7 +61,7 @@ final class RuntimeProcess {
             return new ManagedProcess(wrapped.start(), marker);
         } catch (android.system.ErrnoException error) {
             marker.delete();
-            throw new IOException("Unable to secure process file", error);
+            throw new IOException(AppLanguage.t("Unable to secure process file", "Nie można zabezpieczyć pliku procesu"), error);
         } catch (IOException | RuntimeException error) {
             marker.delete();
             throw error;

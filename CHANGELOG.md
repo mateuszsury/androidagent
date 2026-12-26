@@ -2,6 +2,11 @@
 
 Public APKs and their immutable checksums are in [GitHub Releases](https://github.com/mateuszsury/androidagent/releases). This file summarizes user-facing changes; detailed validation has its own [evidence page](docs/TESTING.md).
 
+## 0.5.2
+
+- Explicit English/Polish interface language selection, with English as default.
+- USB connection counts, manual refresh, attachment discovery, and Android management status without silent permission grants.
+
 ## 0.5.1
 
 - English is the default throughout the app, including onboarding, permissions, chat, notifications, terminal, Docker, files, and USB.

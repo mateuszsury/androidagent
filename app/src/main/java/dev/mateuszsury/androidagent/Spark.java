@@ -102,11 +102,11 @@ final class Spark extends View {
     // ------------------------------------------------------------------ status line
 
     /** Playful verbs, in the spirit of Claude Code's spinner. */
-    static final String[] VERBS = {
-            "Thinking", "Figuring it out", "Analyzing", "Considering", "Pondering", "Reflecting", "Planning", "Cooking",
-            "Brewing", "Polishing", "Connecting the dots", "Processing", "Working it out", "Assembling", "Imagining", "Recalculating",
-            "Reasoning", "Clarifying", "Distilling", "Weaving", "Seasoning", "Mixing", "Crystallizing", "Putting it together",
-    };
+    static String[] VERBS() { return new String[]{
+            AppLanguage.t("Thinking", "Myślę"), AppLanguage.t("Figuring it out", "Kombinuję"), AppLanguage.t("Analyzing", "Analizuję"), AppLanguage.t("Considering", "Rozważam"), AppLanguage.t("Pondering", "Główkuję"), AppLanguage.t("Reflecting", "Dumam"), AppLanguage.t("Planning", "Planuję"), AppLanguage.t("Cooking", "Pichcę"),
+            AppLanguage.t("Brewing", "Warzę"), AppLanguage.t("Polishing", "Szlifuję"), AppLanguage.t("Connecting the dots", "Łączę kropki"), AppLanguage.t("Processing", "Przetwarzam"), AppLanguage.t("Working it out", "Kminię"), AppLanguage.t("Assembling", "Składam"), AppLanguage.t("Imagining", "Wymyślam"), AppLanguage.t("Recalculating", "Przeliczam"),
+            AppLanguage.t("Reasoning", "Rozkminiam"), AppLanguage.t("Clarifying", "Klaruję"), AppLanguage.t("Distilling", "Destyluję"), AppLanguage.t("Weaving", "Tkam"), AppLanguage.t("Seasoning", "Doprawiam"), AppLanguage.t("Mixing", "Mieszam"), AppLanguage.t("Crystallizing", "Krystalizuję"), AppLanguage.t("Putting it together", "Ogarniam"),
+    }; }
 
     /**
      * "✻ Figuring it out… (12s · Stop)" — a spark, a verb with a moving highlight and the elapsed time. When
@@ -119,7 +119,7 @@ final class Spark extends View {
         private final ShimmerAnimator shimmer;
         private long started = SystemClock.elapsedRealtime();
         private String status = "";
-        private int verbIndex = (int) (Math.random() * VERBS.length);
+        private int verbIndex = (int) (Math.random() * VERBS().length);
         private long verbChanged = SystemClock.elapsedRealtime();
         private final Runnable clock = new Runnable() {
             @Override public void run() {
@@ -145,7 +145,7 @@ final class Spark extends View {
             meta.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
             addView(meta, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
             shimmer = new ShimmerAnimator(verb);
-            setContentDescription("Agent is working");
+            setContentDescription(AppLanguage.t("Agent is working", "Agent pracuje"));
             update();
         }
 
@@ -170,10 +170,10 @@ final class Spark extends View {
         private void update() {
             long now = SystemClock.elapsedRealtime();
             if (now - verbChanged > 4200) {
-                verbIndex = (verbIndex + 1 + (int) (Math.random() * 3)) % VERBS.length;
+                verbIndex = (verbIndex + 1 + (int) (Math.random() * 3)) % VERBS().length;
                 verbChanged = now;
             }
-            String label = status.isEmpty() || isGeneric(status) ? VERBS[verbIndex] + "…" : status;
+            String label = status.isEmpty() || isGeneric(status) ? VERBS()[verbIndex] + "…" : status;
             if (!label.contentEquals(verb.getText())) {
                 verb.setText(label);
                 shimmer.restart();
@@ -185,7 +185,7 @@ final class Spark extends View {
         }
 
         private static boolean isGeneric(String s) {
-            return s.equals("Thinking…") || s.equals("Working…");
+            return AppLanguage.either(s,"Thinking…","Myślę…") || AppLanguage.either(s,"Working…","Pracuję…");
         }
 
         @Override protected void onAttachedToWindow() {
