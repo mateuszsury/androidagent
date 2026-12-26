@@ -1,7 +1,7 @@
 name: Android build and emulator tests
 on:
   push:
-    branches: [main, androidagent]
+    branches: [main, androidagent, feature/bilingual-v0.5.2]
     paths:
       - '.github/workflows/build.yml'
       - 'app/**'

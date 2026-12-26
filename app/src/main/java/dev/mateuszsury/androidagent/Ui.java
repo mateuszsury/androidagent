@@ -529,7 +529,7 @@ final class Ui {
 
     /**
      * A screen's top bar: back arrow ("Back"), a title with an optional mono subtitle (a path-like
-     * context line, e.g. "~/docker · 2 zadania") and trailing actions. A hairline separates it.
+     * context line, e.g. "~/docker · 2 tasks") and trailing actions. A hairline separates it.
      */
     static LinearLayout topBar(Activity a, String title, String subtitle, View... actions) {
         LinearLayout wrap = column(a);

@@ -163,7 +163,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git checkout -b "release/v$VERSION"
+          git switch -C "release/v$VERSION"
           git rm -r -q --ignore-unmatch release release-upload
           git add -A terminal app/src/main/assets/terminal app/src/main/assets/docker/*/manifest.json
           if ! git diff --cached --quiet; then
