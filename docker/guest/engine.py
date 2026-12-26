@@ -199,7 +199,7 @@ class PhaseBudget:
 
     def check(self):
         if self.cancel.exists():
-            raise Cancelled('Przerwano rozruch na żądanie użytkownika')
+            raise Cancelled('Startup canceled by the user')
         if self.remaining() <= 0:
             raise TimeoutError(f'{self.name} did not complete within its {self.seconds}s phase/startup budget')
 
@@ -220,7 +220,7 @@ class Supervisor:
         self.cancel = self.run_root / 'androidagent-engine.cancel'
         self.phase = None
         self.phase_name = 'starting'
-        self.stage, self.detail = 'starting', 'Przygotowanie nadzoru silnika'
+        self.stage, self.detail = 'starting', 'Preparing engine supervisor'
         self.processes = []
         self.probe = {}
         self.extra = {}
@@ -349,7 +349,7 @@ class Supervisor:
         return process
 
     def start_containerd(self):
-        self.begin('containerd', 'Uruchamianie containerd; oczekiwanie na Version RPC (limit 180 s)')
+        self.begin('containerd', 'Running containerd; waiting for Version RPC (limit 180 s)')
         Path('/var/run/docker/containerd/daemon').mkdir(parents=True, exist_ok=True)
         Path('/var/lib/docker/containerd/daemon').mkdir(parents=True, exist_ok=True)
         config = self.run_root / 'androidagent-containerd.toml'
@@ -391,7 +391,7 @@ disabled_plugins = ["io.containerd.cri.v1.images", "io.containerd.cri.v1.runtime
                 self.idle()
 
     def start_docker(self, containerd):
-        self.begin('docker', 'Uruchamianie Docker Engine i reguł sieci; ping/info (limit 360 s)')
+        self.begin('docker', 'Starting Docker Engine and applying network rules; ping/info (360 s limit)')
         argv = ['dockerd', '--containerd', SOCKET, '--containerd-namespace', 'moby', '--containerd-plugins-namespace', 'plugins.moby']
         delay = self.flags.get('dockerd', 0)
         if delay:
@@ -416,7 +416,7 @@ disabled_plugins = ["io.containerd.cri.v1.images", "io.containerd.cri.v1.runtime
             self.idle()
 
     def finish_images(self):
-        self.begin('image_probe', 'Sprawdzanie rzeczywistego obrazu Alpine')
+        self.begin('image_probe', 'Checking the Alpine image')
         image_present = False
         began = time.monotonic()
         try:
@@ -426,12 +426,12 @@ disabled_plugins = ["io.containerd.cri.v1.images", "io.containerd.cri.v1.runtime
             self.record_probe('Docker image inspect', began, False, error)
         self.phase.check()
         if not image_present:
-            self.begin('load', 'Importowanie dołączonego Alpine przez Docker (limit 180 s)')
+            self.begin('load', 'Importing the bundled Alpine image into Docker (180 s limit)')
             self.command('docker-load', ['docker', 'load', '-i', str(self.image_root / 'alpine-base.tar')], 'base-images.log')
-            self.begin('tag', 'Zapisywanie nazwy obrazu Alpine (limit 60 s)')
+            self.begin('tag', 'Tagging the Alpine image (60 s limit)')
             identity = (self.image_root / 'alpine-base-id').read_text().strip()
             self.command('docker-tag', ['docker', 'tag', identity, 'alpine:3.23'], 'base-images.log')
-        self.begin('sync', 'Utrwalanie obrazu i danych na dysku (limit 60 s)')
+        self.begin('sync', 'Saving the image and data to disk (60 s limit)')
         self.command('sync', ['sync'], 'base-images.log')
         self.phase.check()
         marker = self.data_root / 'images-ready'
@@ -446,7 +446,7 @@ disabled_plugins = ["io.containerd.cri.v1.images", "io.containerd.cri.v1.runtime
         self.phase.check()
         self.stage = 'ready'
         self.phase_name, self.phase = 'running', None
-        self.detail = 'Docker i utrwalony obraz Alpine są gotowe'
+        self.detail = 'Docker and the saved Alpine image are ready'
         self.publish(force=True, engine_version=self.info['ServerVersion'], storage_driver=self.info.get('Driver'),
                      containerd_version=self.version, test_delay_seconds=self.flags.get('containerd', 0),
                      test_dockerd_delay_seconds=self.flags.get('dockerd', 0))
@@ -495,7 +495,7 @@ disabled_plugins = ["io.containerd.cri.v1.images", "io.containerd.cri.v1.runtime
                 alive(containerd, 'containerd')
                 alive(engine, 'dockerd')
                 if self.cancel.exists():
-                    raise Cancelled('Zatrzymano środowisko na żądanie użytkownika')
+                    raise Cancelled('Environment stopped by the user')
                 if time.monotonic() - self.last_publish >= 30:
                     self.publish(force=True)
                 time.sleep(2)

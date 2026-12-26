@@ -421,7 +421,7 @@ def dispatch(a):
             try:
                 startup = json.loads(Path('/run/androidagent-engine.json').read_text())
             except (OSError, ValueError):
-                startup = {'stage': 'starting', 'detail': 'Uruchamianie nadzoru silnika'}
+                startup = {'stage': 'starting', 'detail': 'Starting engine supervisor'}
             startup = diagnostics.checked_startup(startup)
             engine, ready = {'ServerVersion': startup.get('engine_version'), 'Driver': startup.get('storage_driver')}, False
             if startup.get('stage') == 'ready':
@@ -439,7 +439,7 @@ def dispatch(a):
             path = ROOT / task
             (path / 'work').mkdir(parents=True)
             (path / 'work').chmod(0o777)
-            info = {'id': task, 'name': str(a.get('name', 'Nowe zadanie'))[:100], 'created_at': int(time.time())}
+            info = {'id': task, 'name': str(a.get('name', 'New task'))[:100], 'created_at': int(time.time())}
             (path / 'task.json').write_text(json.dumps(info))
             return task_info(path)
         if op == 'shutdown':

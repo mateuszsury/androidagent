@@ -25,15 +25,15 @@ final class RuntimeProcess {
     static Process start(ProcessBuilder source) throws IOException {
         String temporaryPath = source.environment().get("PROOT_TMP_DIR");
         if (temporaryPath == null || temporaryPath.isEmpty())
-            throw new IOException("Brak prywatnego katalogu procesu środowiska");
+            throw new IOException("Missing private runtime process directory");
         File directory = new File(temporaryPath).getCanonicalFile();
         try {
             if (!directory.isDirectory() || Os.stat(directory.getPath()).st_uid != android.os.Process.myUid())
-                throw new IOException("Katalog procesu nie należy do aplikacji");
+                throw new IOException("Process directory does not belong to the application");
         } catch (android.system.ErrnoException error) {
-            throw new IOException("Nie można sprawdzić katalogu procesu", error);
+            throw new IOException("Could not verify the process directory", error);
         }
-        if (source.command().isEmpty()) throw new IOException("Brak programu środowiska");
+        if (source.command().isEmpty()) throw new IOException("No runtime program specified");
         File marker = File.createTempFile("runtime-", ".pid", directory);
         try {
             Os.chmod(marker.getPath(), 0600);
@@ -61,7 +61,7 @@ final class RuntimeProcess {
             return new ManagedProcess(wrapped.start(), marker);
         } catch (android.system.ErrnoException error) {
             marker.delete();
-            throw new IOException("Nie można zabezpieczyć pliku procesu", error);
+            throw new IOException("Unable to secure process file", error);
         } catch (IOException | RuntimeException error) {
             marker.delete();
             throw error;

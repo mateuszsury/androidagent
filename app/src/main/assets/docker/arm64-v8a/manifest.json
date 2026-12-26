@@ -4,7 +4,7 @@
   "files": {
     "base.qcow2.gz": "7399ae1c32e046f67bc5bc1de6ff2b71af4ed1329eefe3600396ab6bc67821d4",
     "vmlinuz-virt": "0431ad6e5e0296080add279573c773287b55427bf3ec94fbc2c9f985d0b79966",
-    "initramfs-virt": "c05f7a8ba8ecd54d5ee320fbd03c3afa29a8eb543cff3bbca2441838306228c3"
+    "initramfs-virt": "19e6aab4697c050d68284a724db6d710328e0626bb96dcf97a4ac255cb2eaac6"
   },
   "runtime_revision": 3,
   "migration": "same-base-and-kernel-owned-runtime-in-initramfs",
@@ -12,9 +12,9 @@
     "revision": 3,
     "files": {
       "init.sh": "a11e7d4e8c63b9943ff1cb51be073838b02baf5db286e1338a55fb5b01b523f3",
-      "agent.py": "b67880aa0b6552ca824082a4bf21f429ba27168db8d4c456aa29a598b00c38a8",
-      "engine.py": "f9557c59224b57b2c40cd1c84edd8177bc059a550727452592b5743c208a7834",
-      "diagnostics.py": "5f027cd4f49397cded32bcc6fd46613f8ae8b01bef46081e2d72254fa1c3777c",
+      "agent.py": "88713bdd3051ce7602a649e7175f6352475fc2dc592c5eef4082fce920e10cdf",
+      "engine.py": "78b181294187d6c5882ceac96cc7759b1a9b1a1be83c86f69194af1bce5feca1",
+      "diagnostics.py": "2c08a2486c9d442b288f6e7ef13f70694fcb6d2bc75a9ce27737454c13a3a858",
       "python/androidagent_serial/__init__.py": "cb9242d4e3621486d3113e13355112cfaca78762d39bf1ad22f0555442185ab8",
       "python/androidagent_serial/protocol_androidagent.py": "cbe09281482aa483ff82559c6af58cd84721b1417d0fa5893a3236996ef7c011",
       "python/sitecustomize.py": "7c02f4375a14b0e90f7facb9bca29e8d3248ce79e5736c5c1252a4cd19ab9d46"

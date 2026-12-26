@@ -158,7 +158,7 @@ def checked_startup(startup):
     result = {**startup, 'supervisor_liveness': live}
     if startup.get('stage') == 'ready' and not live['alive']:
         result.update({'last_persisted_stage': 'ready', 'stage': 'error', 'error_type': 'SupervisorLivenessError',
-                       'detail': 'Nie można potwierdzić żywego procesu nadzoru środowiska',
+                       'detail': 'Could not confirm that the environment supervisor is running',
                        'state_source': 'current_process_liveness_check'})
     return result
 

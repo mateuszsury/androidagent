@@ -438,7 +438,7 @@ final class Ui {
             c.addView(m);
         }
         LinearLayout btns = row(a);
-        Button no = button(a, "Anuluj", false);
+        Button no = button(a, "Cancel", false);
         Button yes = button(a, action, !destructive);
         if (destructive) {
             yes.setTextColor(ERR);
@@ -463,16 +463,16 @@ final class Ui {
 
     static final int NAV_CHATS = 0, NAV_SESSIONS = 1, NAV_SETTINGS = 2;
 
-    /** Czaty · Sesje · Ustawienia: mono labels, an accent pill under the active icon. */
+    /** Chats · Sessions · Settings: mono labels, an accent pill under the active icon. */
     static LinearLayout bottomNav(Activity a, int active, int sessionsBadge) {
         LinearLayout bar = row(a);
         bar.setBackgroundColor(NAV);
         bar.setGravity(Gravity.CENTER);
         bar.setPadding(dp(a, 8), dp(a, 2), dp(a, 8), dp(a, 2));
         Object[][] items = {
-                {R.drawable.ms_chat_bubble, "Czaty", MainActivity.class},
-                {R.drawable.ms_terminal, "Sesje", MonitorActivity.class},
-                {R.drawable.ms_tune, "Ustawienia", SetupActivity.class},
+                {R.drawable.ms_chat_bubble, "Chats", MainActivity.class},
+                {R.drawable.ms_terminal, "Sessions", MonitorActivity.class},
+                {R.drawable.ms_tune, "Settings", SetupActivity.class},
         };
         for (int i = 0; i < items.length; i++) {
             final int idx = i;
@@ -528,7 +528,7 @@ final class Ui {
     // ------------------------------------------------------------ claude code kit
 
     /**
-     * A screen's top bar: back arrow ("Wróć"), a title with an optional mono subtitle (a path-like
+     * A screen's top bar: back arrow ("Back"), a title with an optional mono subtitle (a path-like
      * context line, e.g. "~/docker · 2 zadania") and trailing actions. A hairline separates it.
      */
     static LinearLayout topBar(Activity a, String title, String subtitle, View... actions) {
@@ -536,7 +536,7 @@ final class Ui {
         LinearLayout bar = row(a);
         bar.setPadding(dp(a, 4), dp(a, 6), dp(a, 8), dp(a, 6));
         bar.setMinimumHeight(dp(a, 60));
-        ImageButton back = iconButton(a, R.drawable.ms_arrow_back, "Wróć");
+        ImageButton back = iconButton(a, R.drawable.ms_arrow_back, "Back");
         back.setOnClickListener(v -> a.finish());
         bar.addView(back);
         LinearLayout texts = column(a);
@@ -562,7 +562,7 @@ final class Ui {
         return (TextView) ((LinearLayout) bar.getChildAt(1)).getChildAt(0);
     }
 
-    /** A text action for a top bar, e.g. "Odśwież". */
+    /** A text action for a top bar, e.g. "Refresh". */
     static TextView barAction(Context c, String label) {
         TextView t = monoText(c, label, 13, ACCENT_TEXT);
         t.setTypeface(mono(c, 600));
@@ -666,7 +666,7 @@ final class Ui {
         }
     }
 
-    /** Small mono status label, e.g. "dev", "działa", "błąd". */
+    /** Small mono status label, e.g. "dev", "running", "error". */
     static TextView badge(Context c, String s, int color) {
         TextView t = single(monoText(c, s, 11, color));
         t.setTypeface(mono(c, 600));

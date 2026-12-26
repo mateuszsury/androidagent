@@ -2,6 +2,11 @@
 
 Public APKs and their immutable checksums are in [GitHub Releases](https://github.com/mateuszsury/androidagent/releases). This file summarizes user-facing changes; detailed validation has its own [evidence page](docs/TESTING.md).
 
+## 0.5.1
+
+- English is the default throughout the app, including onboarding, permissions, chat, notifications, terminal, Docker, files, and USB.
+- The embedded helpers now report progress and errors in English. Existing chats, settings, and files retain their contents.
+
 ## 0.5.0 — 2026-10-17
 
 - **New signing certificate** (`67857a20…8fab`): uninstall 0.4.4 or older before installing; that removes their conversations, settings and Docker disk. Later releases update 0.5.0 in place.

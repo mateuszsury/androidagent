@@ -32,7 +32,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * "Usługi w tle": the owner's view of long-running services — state, URLs, logs, start/stop,
+ * "Background services": the owner's view of long-running services — state, URLs, logs, start/stop,
  * remove and adding a service by hand. Entry point: {@code new Intent(context, ServicesActivity.class)}.
  */
 public final class ServicesActivity extends Screen implements ServiceManager.Listener {
@@ -59,9 +59,9 @@ public final class ServicesActivity extends Screen implements ServiceManager.Lis
         LinearLayout root = column(this);
         root.setBackgroundColor(BG);
         root.setFitsSystemWindows(true);
-        ImageButton add = iconButton(this, R.drawable.ms_add, "Dodaj usługę");
+        ImageButton add = iconButton(this, R.drawable.ms_add, "Add service");
         add.setOnClickListener(v -> showAdd());
-        LinearLayout bar = topBar(this, "Usługi w tle", "~/services", add);
+        LinearLayout bar = topBar(this, "Background services", "~/services", add);
         subtitle = (TextView) ((LinearLayout) ((LinearLayout) bar.getChildAt(0)).getChildAt(1)).getChildAt(1);
         root.addView(bar, full());
         ScrollView scroll = new ScrollView(this);
@@ -118,7 +118,7 @@ public final class ServicesActivity extends Screen implements ServiceManager.Lis
         }
         int running = 0;
         for (ServiceManager.Status st : all) if (st.active()) running++;
-        setIfChanged(subtitle, all.isEmpty() ? "~/services · brak usług"
+        setIfChanged(subtitle, all.isEmpty() ? "~/services · no services"
                 : "~/services · " + ServiceManager.runningLabel(running) + " · " + saved(all.size()));
         if (!force && sig.toString().equals(shape)) {
             for (ServiceManager.Status st : all) {
@@ -137,16 +137,16 @@ public final class ServicesActivity extends Screen implements ServiceManager.Lis
         facts.clear();
         if (!runtimeOk) {
             body.addView(notice(WARN, ServiceManager.NOT_PREPARED,
-                    "Usługi działają we wbudowanym terminalu. Przygotuj go, aby je uruchomić.",
-                    "Otwórz panel środowiska", () -> EmbeddedRuntime.open(this)), cardParams(this));
+                    "Background services use the built-in terminal. Set up the environment to start them.",
+                    "Open environment panel", () -> EmbeddedRuntime.open(this)), cardParams(this));
         }
         if (!manager.foregroundError().isEmpty())
-            body.addView(notice(WARN, "Powiadomienie usług wstrzymane", manager.foregroundError(), null, null), cardParams(this));
+            body.addView(notice(WARN, "Background service notification paused", manager.foregroundError(), null, null), cardParams(this));
         body.addView(summary(running), boxParams());
-        body.addView(sectionLabel(this, all.isEmpty() ? "Usługi" : "Usługi · " + all.size()));
+        body.addView(sectionLabel(this, all.isEmpty() ? "Services" : "Services · " + all.size()));
         if (all.isEmpty()) {
-            LinearLayout empty = emptyState(this, "Brak usług", "Poproś agenta: „uruchom serwer WWW na porcie 8080”");
-            Button add = outlinedButton(this, "Dodaj usługę", ACCENT_TEXT);
+            LinearLayout empty = emptyState(this, "No services", "Ask the agent: “Run a web server on port 8080”");
+            Button add = outlinedButton(this, "Add service", ACCENT_TEXT);
             add.setOnClickListener(v -> showAdd());
             LinearLayout.LayoutParams ap = wrap();
             ap.gravity = Gravity.CENTER_HORIZONTAL;
@@ -178,16 +178,16 @@ public final class ServicesActivity extends Screen implements ServiceManager.Lis
     /** The network panel: where other devices reach the services, and the stop-all control. */
     private View summary(int running) {
         List<NetAddresses.Address> lan = NetAddresses.lan(manager.network());
-        LinearLayout box = terminalBox(this, "sieć lokalna", Theme.withAlpha(ACCENT, 0x8C));
+        LinearLayout box = terminalBox(this, "local network", Theme.withAlpha(ACCENT, 0x8C));
         LinearLayout head = row(this);
         Ui.Dot dot = toolDot(this, lan.isEmpty() ? FAINT : OK);
         head.addView(dot);
-        String where = lan.isEmpty() ? "Brak Wi-Fi" : lan.get(0).label() + " · " + lan.get(0).ip;
+        String where = lan.isEmpty() ? "Wi-Fi unavailable" : lan.get(0).label() + " · " + lan.get(0).ip;
         TextView net = single(monoText(this, where, 14, TEXT));
         net.setTypeface(mono(this, 600));
         net.setPadding(dp(this, 6), 0, dp(this, 8), 0);
         head.addView(net, weight1());
-        head.addView(badge(this, running == 0 ? "nic nie działa" : ServiceManager.runningLabel(running), running == 0 ? MUTED : OK));
+        head.addView(badge(this, running == 0 ? "nothing running" : ServiceManager.runningLabel(running), running == 0 ? MUTED : OK));
         box.addView(head, full());
         for (int i = 1; i < lan.size(); i++) {
             TextView more = single(monoText(this, lan.get(i).label() + " · " + lan.get(i).ip, 12, MUTED));
@@ -195,16 +195,16 @@ public final class ServicesActivity extends Screen implements ServiceManager.Lis
             box.addView(more, full());
         }
         TextView hint = text(this, lan.isEmpty()
-                ? "Bez Wi-Fi usługi są dostępne tylko na tym telefonie: http://127.0.0.1:PORT."
-                : "Inne urządzenia w tej sieci otworzą usługę pod adresem http://" + lan.get(0).ip
-                        + ":PORT, jeśli nasłuchuje na 0.0.0.0. Na telefonie: http://127.0.0.1:PORT.", 13, MUTED);
+                ? "Without Wi-Fi, services are only available on this phone: http://127.0.0.1:PORT."
+                : "Other devices on this network can reach the service at http://" + lan.get(0).ip
+                        + ":PORT if listening to 0.0.0.0. On the phone: http://127.0.0.1:PORT.", 13, MUTED);
         hint.setLineSpacing(dp(this, 2), 1f);
         hint.setPadding(0, dp(this, 8), 0, 0);
         box.addView(hint, full());
         if (running > 0) {
-            Button stopAll = outlinedButton(this, "Zatrzymaj wszystkie usługi", ERR);
-            stopAll.setOnClickListener(v -> confirmSheet(this, "Zatrzymać wszystkie usługi?",
-                    "Serwery i boty przestaną odpowiadać. Możesz uruchomić je ponownie w tym miejscu.", "Zatrzymaj", true,
+            Button stopAll = outlinedButton(this, "Stop all services", ERR);
+            stopAll.setOnClickListener(v -> confirmSheet(this, "Stop all services?",
+                    "Servers and bots will stop responding. You can restart them here.", "Stop", true,
                     () -> {
                         for (ServiceManager.Status st : manager.active()) busy.add(st.def.name);
                         refresh(true);
@@ -232,7 +232,7 @@ public final class ServicesActivity extends Screen implements ServiceManager.Lis
         title.setTypeface(mono(this, 600));
         title.setPadding(dp(this, 6), 0, dp(this, 8), 0);
         head.addView(title, weight1());
-        head.addView(badge(this, stopping ? "zatrzymywanie" : stateLabel(st), color));
+        head.addView(badge(this, stopping ? "stopping" : stateLabel(st), color));
         card.addView(head, full());
 
         TextView command = codeBlock(this, st.def.command);
@@ -240,7 +240,7 @@ public final class ServicesActivity extends Screen implements ServiceManager.Lis
         command.setMaxLines(4);
         command.setEllipsize(TextUtils.TruncateAt.END);
         command.setLineSpacing(0, 1.25f);
-        command.setContentDescription("Komenda: " + st.def.command);
+        command.setContentDescription("Command: " + st.def.command);
         LinearLayout.LayoutParams cp = full();
         cp.topMargin = dp(this, 10);
         card.addView(command, cp);
@@ -256,7 +256,7 @@ public final class ServicesActivity extends Screen implements ServiceManager.Lis
         card.addView(fact, full());
 
         if (!st.error.isEmpty()) {
-            boolean waiting = st.error.startsWith("Autostart czeka");
+            boolean waiting = st.error.startsWith("Waiting to autostart");
             TextView err = text(this, st.error, 13, waiting ? WARN : ERR);
             err.setPadding(dp(this, 10), dp(this, 7), dp(this, 10), dp(this, 7));
             err.setBackground(rounded(this, waiting ? WARN_SOFT : ERR_SOFT, 8));
@@ -267,9 +267,9 @@ public final class ServicesActivity extends Screen implements ServiceManager.Lis
         if (st.active()) {
             String warning = null;
             if (st.def.port != 0 && !st.portOpen && ServiceManager.RUNNING.equals(st.state))
-                warning = "Port " + st.def.port + " jeszcze nie nasłuchuje. Sprawdź logi.";
+                warning = "Port " + st.def.port + " is not listening yet. Check the logs.";
             else if (st.loopbackOnly)
-                warning = "Nasłuchuje tylko na 127.0.0.1: inne urządzenia się nie połączą. Użyj 0.0.0.0.";
+                warning = "It only listens to 127.0.0.1: other devices will not connect. Use 0.0.0.0.";
             if (warning != null) {
                 TextView w = text(this, warning, 13, WARN);
                 w.setPadding(0, dp(this, 8), 0, 0);
@@ -287,10 +287,10 @@ public final class ServicesActivity extends Screen implements ServiceManager.Lis
         }
 
         LinearLayout actions = row(this);
-        Button logs = button(this, "Logi", false);
+        Button logs = button(this, "Logs", false);
         logs.setOnClickListener(v -> showLogs(name));
         actions.addView(logs, new LinearLayout.LayoutParams(0, dp(this, 40), 1));
-        Button toggle = st.active() || stopping ? outlinedButton(this, "Zatrzymaj", ERR) : button(this, "Uruchom", true);
+        Button toggle = st.active() || stopping ? outlinedButton(this, "Stop", ERR) : button(this, "Start", true);
         toggle.setEnabled(!stopping);
         toggle.setAlpha(stopping ? 0.5f : 1f);
         toggle.setOnClickListener(v -> {
@@ -300,15 +300,15 @@ public final class ServicesActivity extends Screen implements ServiceManager.Lis
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, dp(this, 40), 1);
         tp.leftMargin = dp(this, 8);
         actions.addView(toggle, tp);
-        TextView remove = monoText(this, "Usuń", 13, ERR);
+        TextView remove = monoText(this, "Delete", 13, ERR);
         remove.setTypeface(mono(this, 600));
         remove.setGravity(Gravity.CENTER);
         remove.setPadding(dp(this, 14), 0, dp(this, 10), 0);
         remove.setBackgroundResource(ripple(this, true));
-        remove.setContentDescription("Usuń usługę " + name);
-        remove.setOnClickListener(v -> confirmSheet(this, "Usunąć usługę „" + name + "”?",
-                "Usługa zostanie zatrzymana, a jej definicja i logi usunięte. Tej operacji nie można cofnąć.",
-                "Usuń", true, () -> operate(name, () -> manager.remove(name))));
+        remove.setContentDescription("Delete service " + name);
+        remove.setOnClickListener(v -> confirmSheet(this, "Delete service “" + name + "”?",
+                "The service will be stopped and its definition and logs removed. This operation cannot be undone.",
+                "Delete", true, () -> operate(name, () -> manager.remove(name))));
         actions.addView(remove, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(this, 40)));
         LinearLayout.LayoutParams ap = full();
         ap.topMargin = dp(this, 14);
@@ -325,11 +325,11 @@ public final class ServicesActivity extends Screen implements ServiceManager.Lis
         u.setPadding(dp(this, 8), 0, dp(this, 6), 0);
         r.addView(u, weight1());
         r.addView(single(monoText(this, label, 11, FAINT)));
-        ImageButton copy = iconButton(this, R.drawable.ms_content_copy, "Kopiuj adres " + url, MUTED);
+        ImageButton copy = iconButton(this, R.drawable.ms_content_copy, "Copy address " + url, MUTED);
         copy.setLayoutParams(new LinearLayout.LayoutParams(dp(this, 40), dp(this, 40)));
         copy.setOnClickListener(v -> copy(url));
         r.addView(copy);
-        r.setContentDescription("Otwórz " + url);
+        r.setContentDescription("Open " + url);
         r.setForeground(getDrawable(ripple(this, false)));
         r.setOnClickListener(v -> open(url));
         r.setOnLongClickListener(v -> {
@@ -377,15 +377,15 @@ public final class ServicesActivity extends Screen implements ServiceManager.Lis
     private void showLogs(String name) {
         LinearLayout c = column(this);
         LinearLayout head = row(this);
-        TextView t = title(this, "Logi · " + name, 18);
+        TextView t = title(this, "Logs · " + name, 18);
         t.setAccessibilityHeading(true);
         head.addView(t, weight1());
-        TextView copy = barAction(this, "Kopiuj");
+        TextView copy = barAction(this, "Copy");
         head.addView(copy);
         c.addView(head, full());
-        TextView path = single(monoText(this, "files/services/" + name + ".log · 2 pliki po 512 KB", 11, FAINT));
+        TextView path = single(monoText(this, "files/services/" + name + ".log · 2 files of 512 KB", 11, FAINT));
         c.addView(path, full());
-        TextView out = terminalText(this, "Wczytywanie…");
+        TextView out = terminalText(this, "Loading…");
         out.setTextSize(11);
         LinearLayout.LayoutParams op = full();
         op.topMargin = dp(this, 12);
@@ -395,7 +395,7 @@ public final class ServicesActivity extends Screen implements ServiceManager.Lis
         final String[] last = {null};
         final boolean[] open = {true};
         copy.setOnClickListener(v -> {
-            if (last[0] != null) copyText("Logi " + name, last[0], "Skopiowano logi");
+            if (last[0] != null) copyText("Logs " + name, last[0], "Logs copied");
         });
         Runnable load = new Runnable() {
             @Override public void run() {
@@ -406,9 +406,9 @@ public final class ServicesActivity extends Screen implements ServiceManager.Lis
                     try {
                         text = manager.logs(name, 400);
                     } catch (Exception e) {
-                        text = "Nie można odczytać logów: " + e.getMessage();
+                        text = "Unable to read logs: " + e.getMessage();
                     }
-                    final String value = text.isEmpty() ? "Brak wpisów. Usługa jeszcze nic nie wypisała." : text;
+                    final String value = text.isEmpty() ? "No entries. Service hasn't written anything yet." : text;
                     poll.post(() -> {
                         if (!open[0]) return;
                         if (!value.equals(last[0])) {
@@ -432,29 +432,29 @@ public final class ServicesActivity extends Screen implements ServiceManager.Lis
 
     private void showAdd() {
         LinearLayout c = column(this);
-        TextView t = title(this, "Dodaj usługę", 18);
+        TextView t = title(this, "Add service", 18);
         t.setAccessibilityHeading(true);
         c.addView(t);
-        TextView sub = text(this, "Komenda działa we wbudowanym terminalu także po zakończeniu pracy agenta. "
-                + "Uruchom ją na pierwszym planie, bez „&” na końcu.", 13, MUTED);
+        TextView sub = text(this, "The command operates in the built-in terminal also after the agent's work has been completed "
+                + "Run it in the foreground, without “&” at the end.", 13, MUTED);
         sub.setPadding(0, dp(this, 6), 0, dp(this, 4));
         c.addView(sub, full());
-        EditText name = field(c, "Nazwa", "web", true);
+        EditText name = field(c, "Name", "web", true);
         name.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        EditText command = field(c, "Komenda", "python3 -m http.server 8080 --bind 0.0.0.0", false);
+        EditText command = field(c, "Command", "python3 -m http.server 8080 --bind 0.0.0.0", false);
         command.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         command.setMinLines(2);
         command.setMaxLines(6);
         command.setGravity(Gravity.TOP | Gravity.START);
-        EditText cwd = field(c, "Katalog", ServiceManager.DEFAULT_CWD, true);
+        EditText cwd = field(c, "Folder", ServiceManager.DEFAULT_CWD, true);
         cwd.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        EditText port = field(c, "Port", "8080 (opcjonalnie)", true);
+        EditText port = field(c, "Port", "8080 (optional)", true);
         port.setInputType(InputType.TYPE_CLASS_NUMBER);
         final boolean[] autostart = {false}, restart = {true};
-        LinearLayout auto = switchRow(this, "Autostart", "Uruchamiaj przy starcie aplikacji", false, on -> autostart[0] = on);
+        LinearLayout auto = switchRow(this, "Autostart", "Start on application start", false, on -> autostart[0] = on);
         auto.setPadding(0, dp(this, 12), 0, dp(this, 6));
         c.addView(auto, full());
-        LinearLayout again = switchRow(this, "Restart po błędzie", "Do 5 razy w ciągu 10 minut", true, on -> restart[0] = on);
+        LinearLayout again = switchRow(this, "Restart after error", "Up to 5 times in 10 minutes", true, on -> restart[0] = on);
         again.setPadding(0, dp(this, 6), 0, dp(this, 12));
         c.addView(again, full());
         TextView error = text(this, "", 13, ERR);
@@ -462,8 +462,8 @@ public final class ServicesActivity extends Screen implements ServiceManager.Lis
         error.setPadding(0, 0, 0, dp(this, 10));
         c.addView(error, full());
         LinearLayout buttons = row(this);
-        Button cancel = button(this, "Anuluj", false);
-        Button save = button(this, "Dodaj i uruchom", true);
+        Button cancel = button(this, "Cancel", false);
+        Button save = button(this, "Add and run", true);
         buttons.addView(cancel, new LinearLayout.LayoutParams(0, dp(this, 48), 1));
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(0, dp(this, 48), 1);
         sp.leftMargin = dp(this, 10);
@@ -482,15 +482,15 @@ public final class ServicesActivity extends Screen implements ServiceManager.Lis
             d.restart = restart[0] ? ServiceManager.RESTART_ON_FAILURE : ServiceManager.RESTART_NEVER;
             String problem = null;
             String p = port.getText().toString().trim();
-            if (!d.name.matches("[a-z0-9-]{1,32}")) problem = "Nazwa: 1–32 znaki — małe litery, cyfry i „-”, np. web.";
-            else if (d.command.isEmpty()) problem = "Wpisz komendę usługi.";
+            if (!d.name.matches("[a-z0-9-]{1,32}")) problem = "Name: 1–32 characters — lowercase letters, digits and ‘-’, e.g. web.";
+            else if (d.command.isEmpty()) problem = "Enter the service command.";
             else if (!p.isEmpty()) {
                 try { d.port = Integer.parseInt(p); } catch (NumberFormatException e) { d.port = -1; }
-                if (d.port < 1024 || d.port > 65535) problem = "Port musi być liczbą od 1024 do 65535.";
+                if (d.port < 1024 || d.port > 65535) problem = "The port must be a number from 1024 to 65535.";
             }
             if (problem == null) {
                 ServiceManager.Status existing = manager.status(d.name);
-                if (existing != null && existing.active()) problem = "Usługa „" + d.name + "” już działa. Zatrzymaj ją najpierw.";
+                if (existing != null && existing.active()) problem = "Service “" + d.name + "” is already running. Stop it first.";
             }
             if (problem == null) {
                 try { d.validate(); } catch (RuntimeException e) { problem = e.getMessage(); }
@@ -531,12 +531,12 @@ public final class ServicesActivity extends Screen implements ServiceManager.Lis
 
     static String stateLabel(ServiceManager.Status st) {
         switch (st.state) {
-            case ServiceManager.RUNNING: return "działa";
+            case ServiceManager.RUNNING: return "running";
             case ServiceManager.STARTING:
-                return st.restartInMs > 0 ? "restart za " + Math.max(1, (st.restartInMs + 999) / 1000) + " s" : "uruchamianie";
-            case ServiceManager.EXITED: return st.exitCode == 0 ? "zakończona" : "kod " + st.exitCode;
-            case ServiceManager.FAILED: return "błąd";
-            default: return "zatrzymana";
+                return st.restartInMs > 0 ? "restarting in " + Math.max(1, (st.restartInMs + 999) / 1000) + " s" : "starting";
+            case ServiceManager.EXITED: return st.exitCode == 0 ? "completed" : "code " + st.exitCode;
+            case ServiceManager.FAILED: return "error";
+            default: return "stopped";
         }
     }
 
@@ -553,13 +553,13 @@ public final class ServicesActivity extends Screen implements ServiceManager.Lis
     private static String factsText(ServiceManager.Status st) {
         StringBuilder s = new StringBuilder();
         if (st.active() && st.pid != 0) s.append("PID ").append(st.pid).append(" · ");
-        if (st.active() && st.startedAtWall > 0) s.append("czas ").append(ServiceManager.duration(st.uptimeMs)).append(" · ");
+        if (st.active() && st.startedAtWall > 0) s.append("time ").append(ServiceManager.duration(st.uptimeMs)).append(" · ");
         if (st.def.port != 0) s.append("port ").append(st.def.port).append(" · ");
         else if (!st.ports.isEmpty()) s.append("port ").append(st.ports.get(0)).append(" · ");
-        s.append("restarty ").append(st.restarts);
+        s.append("restarts ").append(st.restarts);
         if (st.def.autostart) s.append(" · autostart");
-        if (ServiceManager.RESTART_NEVER.equals(st.def.restart)) s.append(" · bez restartu");
-        s.append(" · ").append(st.owner.startsWith("chat:") ? "od agenta" : st.owner.equals("owner") ? "dodana ręcznie" : "zewnętrzna");
+        if (ServiceManager.RESTART_NEVER.equals(st.def.restart)) s.append(" · no restart");
+        s.append(" · ").append(st.owner.startsWith("chat:") ? "from agent" : st.owner.equals("owner") ? "added manually" : "external");
         return s.toString();
     }
 
@@ -570,20 +570,20 @@ public final class ServicesActivity extends Screen implements ServiceManager.Lis
 
     private static String saved(int n) {
         int tens = n % 100, ones = n % 10;
-        if (n == 1) return "1 zapisana";
-        return n + (ones >= 2 && ones <= 4 && (tens < 12 || tens > 14) ? " zapisane" : " zapisanych");
+        if (n == 1) return "1 saved";
+        return n + (ones >= 2 && ones <= 4 && (tens < 12 || tens > 14) ? " saved" : " saved");
     }
 
     private void open(String url) {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
         } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, "Brak przeglądarki do otwarcia adresu", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "No browser to open address", Toast.LENGTH_SHORT).show();
         }
     }
 
     private void copy(String url) {
-        copyText("Adres usługi", url, "Skopiowano " + url);
+        copyText("Service address", url, "Copied " + url);
     }
 
     private void copyText(String label, String text, String toast) {

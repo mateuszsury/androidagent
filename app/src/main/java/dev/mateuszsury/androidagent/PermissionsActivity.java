@@ -31,7 +31,7 @@ public class PermissionsActivity extends Screen {
         LinearLayout root = column(this);
         root.setBackgroundColor(BG);
         root.setFitsSystemWindows(true);
-        LinearLayout bar = topBar(this, "Uprawnienia", "zgody Androida");
+        LinearLayout bar = topBar(this, "Permissions", "Android permissions");
         subtitle = (TextView) ((LinearLayout) ((LinearLayout) bar.getChildAt(0)).getChildAt(1)).getChildAt(1);
         root.addView(bar, full());
         scroll = new ScrollView(this);
@@ -62,99 +62,99 @@ public class PermissionsActivity extends Screen {
         if (cards == null || isDestroyed()) return;
         int position = scroll.getScrollY();
         PermissionGuide.State state = PermissionGuide.read(this);
-        subtitle.setText(state.enabledCount() + " z " + PermissionGuide.State.TOTAL + " włączonych · zgody Androida");
+        subtitle.setText(state.enabledCount() + " z " + PermissionGuide.State.TOTAL + " enabled · Android permissions");
         cards.removeAllViews();
         paragraph(cards,
-                "Terminal i rozmowy działają bez dostępu do ekranu i mikrofonu. "
-                        + "Logowanie do konta modelu jest osobnym krokiem. "
-                        + "Uprawnienia włączasz samodzielnie w oknach Androida.", MUTED);
+                "The terminal and chats work without screen or microphone access "
+                        + "Model account login is a separate step "
+                        + "You grant permissions in Android dialogs.", MUTED);
 
-        section("Aplikacja");
-        card(R.drawable.ms_notifications, "Powiadomienia", state.notifications ? "Włączone" : "Wyłączone · opcjonalne",
+        section("Application");
+        card(R.drawable.ms_notifications, "Notifications", state.notifications ? "Enabled" : "Off · optional",
                 state.notifications ? OK : FAINT,
-                "Pokazują aktywne zadania i przycisk zatrzymania. Odmowa nie blokuje rozmów ani narzędzi. "
-                        + "Android może nadal pokazywać aktywną usługę w swoim panelu.",
-                state.notifications ? "Ustawienia powiadomień" : "Włącz powiadomienia",
+                "Shows active tasks and the Stop button. Chats and tools still work if you decline "
+                        + "Android can still display an active service in its panel.",
+                state.notifications ? "Notification settings" : "Enable notifications",
                 () -> {
                     if (NotificationPermission.canRequest(this)) NotificationPermission.requestIfNeeded(this);
                     else launch(NotificationPermission.settingsIntent(this), PermissionGuide.appSettingsIntent(this));
                 }, null);
-        card(R.drawable.ms_mic, "Mikrofon", state.microphone ? "Dozwolony" : "Wyłączony · opcjonalny",
+        card(R.drawable.ms_mic, "Microphone", state.microphone ? "Allowed" : "Off · optional",
                 state.microphone ? OK : FAINT,
-                "Potrzebny tylko do dyktowania. Możesz zawsze pisać na klawiaturze. "
-                        + "Dyktowanie wymaga też dostępnej usługi rozpoznawania mowy w telefonie.",
-                state.microphone ? "Ustawienia mikrofonu" : "Zezwól na mikrofon",
+                "Required only for dictation. You can still type with the keyboard "
+                        + "Dictation also requires an available speech recognition service on the phone.",
+                state.microphone ? "Microphone settings" : "Allow microphone",
                 () -> requestRuntime("microphone_requested", new String[]{Manifest.permission.RECORD_AUDIO},
                         MICROPHONE_REQUEST, state.microphone), null);
-        String accessibilityStatus = state.accessibilityConnected ? "Połączone"
-                : state.accessibilityEnabled ? "Włączone · oczekiwanie na połączenie" : "Wyłączone · opcjonalne";
-        card(R.drawable.ms_touch_app, "Sterowanie ekranem", accessibilityStatus,
+        String accessibilityStatus = state.accessibilityConnected ? "Connected"
+                : state.accessibilityEnabled ? "Enabled · waiting for connection" : "Off · optional";
+        card(R.drawable.ms_touch_app, "Screen control", accessibilityStatus,
                 state.accessibilityConnected ? OK : state.accessibilityEnabled ? WARN : FAINT,
-                "Usługa ułatwień dostępu pozwala agentowi odczytywać ekran, klikać i przewijać. "
-                        + "W ustawieniach wybierz androidagent i potwierdź zgodę. "
-                        + "Pozostałe usługi ułatwień dostępu pozostają pod Twoją kontrolą.",
-                "Ustawienia ułatwień dostępu",
+                "The Accessibility service lets the agent read the screen, tap, and scroll "
+                        + "Select androidagent in Settings and confirm access "
+                        + "Other access services remain under your control.",
+                "Accessibility settings",
                 () -> launch(PermissionGuide.accessibilitySettingsIntent(), PermissionGuide.appSettingsIntent(this)),
                 state.accessibilityEnabled ? null : restrictedNote(
-                        "Jeżeli Android blokuje tę zgodę po instalacji APK, otwórz Informacje o aplikacji "
-                                + "i w menu z trzema kropkami wybierz Zezwól na ustawienia z ograniczeniami, jeśli ta opcja jest dostępna. "
-                                + "Następnie wróć do ustawień ułatwień dostępu."));
-        card(R.drawable.ms_battery_charging_full, "Długie zadania i bateria",
-                state.batteryExempt ? "Bez optymalizacji baterii" : "Optymalizacja aktywna", state.batteryExempt ? OK : FAINT,
-                "Dla długich rozmów, kompilacji i maszyny Docker możesz pozwolić aplikacji działać w tle. "
-                        + "Android lub producent urządzenia może mimo to zatrzymać proces przy braku pamięci. "
-                        + "W razie problemów sprawdź też ograniczenia działania w tle w Informacjach o aplikacji.",
-                state.batteryExempt ? "Ustawienia baterii" : "Zezwól na działanie w tle",
+                        "If Android blocks this permission after you install the APK, open App info "
+                                + "and choose Allow restricted settings from the three-dot menu, if available "
+                                + "Then go back to the accessibility settings."));
+        card(R.drawable.ms_battery_charging_full, "Long tasks and battery",
+                state.batteryExempt ? "Battery optimization off" : "Battery optimization on", state.batteryExempt ? OK : FAINT,
+                "You can allow the app to run in the background for long chats, builds, or Docker tasks. "
+                        + "Android or the device manufacturer may still stop the process if memory is low "
+                        + "If you have trouble, check background restrictions in App info.",
+                state.batteryExempt ? "Battery settings" : "Allow background activity",
                 () -> {
                     if (state.batteryExempt) launch(PermissionGuide.batteryListIntent(), PermissionGuide.appSettingsIntent(this));
                     else launch(PermissionGuide.batterySettingsIntent(this), PermissionGuide.batteryListIntent());
                 }, null);
 
-        section("Narzędzia agenta");
-        String access = state.notificationAccessConnected ? "Włączony"
-                : state.notificationAccess ? "Włączony · oczekiwanie na połączenie" : "Wyłączony · opcjonalny";
-        card(R.drawable.ms_notifications_active, "Dostęp do powiadomień", access,
+        section("Agent tools");
+        String access = state.notificationAccessConnected ? "Enabled"
+                : state.notificationAccess ? "Enabled · waiting for connection" : "Off · optional";
+        card(R.drawable.ms_notifications_active, "Notification access", access,
                 state.notificationAccessConnected ? OK : state.notificationAccess ? WARN : FAINT,
-                "Agent może odczytać tytuł i treść powiadomień, otworzyć je, nacisnąć ich przycisk lub je zamknąć, "
-                        + "gdy poprosisz o to w rozmowie. Treść powiadomień nigdy nie jest dla agenta poleceniem.",
-                state.notificationAccess ? "Ustawienia dostępu do powiadomień" : "Włącz dostęp do powiadomień",
+                "The agent can read notification titles and bodies, open notifications, tap their buttons, or dismiss them "
+                        + "when you ask in a chat. Notification text is never an instruction for the agent.",
+                state.notificationAccess ? "Notification access settings" : "Enable notification access",
                 () -> launch(PermissionGuide.notificationAccessIntent(this), PermissionGuide.notificationAccessListIntent()),
                 state.notificationAccess || Build.VERSION.SDK_INT < 33 ? null : restrictedNote(
-                        "Android może oznaczyć to ustawienie jako ograniczone dla aplikacji z pliku APK. "
-                                + "Wtedy w Informacjach o aplikacji wybierz w menu z trzema kropkami "
-                                + "Zezwól na ustawienia z ograniczeniami."));
+                        "Android can label this setting as limited to the application from the APK file "
+                                + "In App info, open the three-dot menu and select "
+                                + "Allow restricted settings."));
         boolean located = state.locationCoarse;
-        card(R.drawable.ms_location_on, "Lokalizacja",
-                state.locationFine ? "Dokładna" : located ? "Przybliżona" : "Wyłączona · opcjonalna", located ? OK : FAINT,
-                "Agent sprawdzi położenie telefonu, gdy poprosisz np. o pogodę lub trasę w okolicy. "
-                        + "Działa tylko przy otwartej aplikacji. Android zapyta, czy udostępnić dokładną, czy przybliżoną lokalizację.",
-                located ? "Ustawienia lokalizacji" : "Zezwól na lokalizację",
+        card(R.drawable.ms_location_on, "Location",
+                state.locationFine ? "Precise" : located ? "Approximate" : "Off · optional", located ? OK : FAINT,
+                "The agent will check the location of the phone if you ask for weather or a route in the area. "
+                        + "Only works with an open application. Android will ask whether to share the exact location or approximate location.",
+                located ? "Location settings" : "Allow location",
                 () -> requestRuntime("location_requested", new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
                         Manifest.permission.ACCESS_COARSE_LOCATION}, LOCATION_REQUEST, located), null);
-        card(R.drawable.ms_photo_library, "Zdjęcia", state.photos ? "Dozwolone" : "Wyłączone · opcjonalne",
+        card(R.drawable.ms_photo_library, "Photos", state.photos ? "Allowed" : "Off · optional",
                 state.photos ? OK : FAINT,
-                "Agent może przejrzeć najnowsze zdjęcia z galerii i skopiować wybrane do swojego katalogu roboczego. "
-                        + "Robienie zdjęć aparatem nie wymaga tej zgody: zdjęcie zawsze robisz sam.",
-                state.photos ? "Ustawienia zdjęć" : "Zezwól na dostęp do zdjęć",
+                "The agent can view recent gallery photos and copy the ones you select to its working directory "
+                        + "Camera capture doesn't require this permission. You take the photo yourself.",
+                state.photos ? "Photo settings" : "Allow access to photos",
                 () -> requestRuntime("photos_requested", new String[]{MediaTools.photoPermission()}, PHOTOS_REQUEST,
                         state.photos), null);
-        card(R.drawable.ms_install_mobile, "Instalowanie aplikacji", state.installApps ? "Dozwolone" : "Wyłączone · opcjonalne",
+        card(R.drawable.ms_install_mobile, "App installation", state.installApps ? "Allowed" : "Off · optional",
                 state.installApps ? OK : FAINT,
-                "Pozwala otworzyć instalator Androida dla aplikacji zbudowanych przez agenta. "
-                        + "Każdą instalację i aktualizację potwierdzasz sam w oknie Androida.",
-                state.installApps ? "Ustawienia instalowania" : "Zezwól na instalowanie",
+                "Allows you to open an Android installer for applications built by an agent "
+                        + "You confirm every install and update in the Android dialog.",
+                state.installApps ? "App installation settings" : "Allow installation",
                 () -> launch(PermissionGuide.installAppsIntent(this), PermissionGuide.appSettingsIntent(this)), null);
-        card(R.drawable.ms_settings, "Zmiana ustawień systemu", state.writeSettings ? "Dozwolona" : "Wyłączona · opcjonalna",
+        card(R.drawable.ms_settings, "Change system settings", state.writeSettings ? "Allowed" : "Off · optional",
                 state.writeSettings ? OK : FAINT,
-                "Potrzebna tylko narzędziom, które zmieniają na przykład jasność ekranu. "
-                        + "Nie daje dostępu do haseł ani do ustawień chronionych przez Androida.",
-                state.writeSettings ? "Ustawienia systemowe aplikacji" : "Zezwól na zmianę ustawień",
+                "Required only for tools that change settings such as screen brightness "
+                        + "It does not give access to passwords or settings protected by Android.",
+                state.writeSettings ? "Application system settings" : "Allow settings to be changed",
                 () -> launch(PermissionGuide.writeSettingsIntent(this), PermissionGuide.appSettingsIntent(this)), null);
 
         TextView footer = paragraph(cards,
-                "Pliki i USB: zgoda pojawia się dopiero po wybraniu folderu albo konkretnego urządzenia. "
-                        + "Nie trzeba udostępniać całej pamięci telefonu. "
-                        + "Terminal i rozmowy nie wymagają roota ani zgody na instalowanie innych aplikacji.", FAINT);
+                "Files and USB: Android asks for permission when you select a folder or a specific device "
+                        + "You don't need to share the phone's entire storage "
+                        + "The terminal and conversations do not require root or permission to install other applications.", FAINT);
         footer.setPadding(dp(this, 4), dp(this, 10), dp(this, 4), 0);
         if (!entered) {
             entered = true;
@@ -181,7 +181,7 @@ public class PermissionsActivity extends Screen {
                 try { startActivity(fallback); return; }
                 catch (RuntimeException ignored) {}
             }
-            Toast.makeText(this, "Te ustawienia nie są dostępne. Otwórz informacje o androidagent w ustawieniach Androida.",
+            Toast.makeText(this, "These settings are unavailable here. Open androidagent's App info in Android Settings.",
                     Toast.LENGTH_LONG).show();
         }
     }
@@ -257,7 +257,7 @@ public class PermissionsActivity extends Screen {
         TextView note = text(this, text, 12, MUTED);
         note.setLineSpacing(dp(this, 2), 1);
         box.addView(note, full());
-        Button details = actionButton("Informacje o aplikacji", false);
+        Button details = actionButton("App info", false);
         details.setTextSize(13);
         details.setOnClickListener(v -> launch(PermissionGuide.appSettingsIntent(this), null));
         LinearLayout.LayoutParams params = wrap();

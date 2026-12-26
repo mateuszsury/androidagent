@@ -2,5 +2,5 @@
 <resources>
 <string name="app_name">androidagent</string>
 <string name="service_label">androidagent · phone control</string>
-<string name="service_description">Allows your selected agent (Codex or Claude Code) to read the screen and perform gestures at your request. Agents run in Termux; screen content may be sent to the selected model provider. You can disable access at any time.</string>
+<string name="service_description">Allows your selected agent (Codex or Claude Code) to read the screen and perform gestures at your request. Agents run in the built-in terminal environment; screen content may be sent to the selected model provider. You can disable access at any time.</string>
 </resources>
