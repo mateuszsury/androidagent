@@ -15,7 +15,7 @@ final class LocalShell {
   static File workspace(Context c) {
     File f = new File(c.getFilesDir(), "workspace");
     if (!f.isDirectory() && !f.mkdirs())
-      throw new IllegalStateException("Nie można utworzyć katalogu roboczego");
+      throw new IllegalStateException(AppLanguage.t("Could not create the working directory", "Nie można utworzyć katalogu roboczego"));
     return f;
   }
 
@@ -36,8 +36,8 @@ final class LocalShell {
   }
 
   Result run(Context c, String command) throws Exception {
-    if (command.trim().isEmpty()) throw new IllegalArgumentException("Wpisz komendę");
-    if (command.length() > 8192) throw new IllegalArgumentException("Komenda jest za długa");
+    if (command.trim().isEmpty()) throw new IllegalArgumentException(AppLanguage.t("Enter command", "Wpisz komendę"));
+    if (command.length() > 8192) throw new IllegalArgumentException(AppLanguage.t("The command is too long", "Komenda jest za długa"));
     pidFile = File.createTempFile("shell-", ".pid", c.getCacheDir());
     ProcessBuilder pb =
         new ProcessBuilder(
@@ -83,7 +83,7 @@ final class LocalShell {
       synchronized (bytes) {
         output = new String(bytes.toByteArray(), StandardCharsets.UTF_8);
       }
-      if (truncated[0]) output += "\n[… wynik ograniczony do 32 KB]";
+      if (truncated[0]) output += AppLanguage.t("\n[… output limited to 32 KB]", "\n[… wynik ograniczony do 32 KB]");
       return new Result(output, !finished ? 124 : cancelled ? 130 : p.exitValue(), !finished);
     } finally {
       if (p != null && p.isAlive()) stop();

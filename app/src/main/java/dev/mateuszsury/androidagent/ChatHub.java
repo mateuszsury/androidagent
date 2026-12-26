@@ -37,7 +37,7 @@ final class ChatHub {
 
     /** Chats that may work at the same time; the embedded runtime sizes its request pool from it. */
     static final int MAX_RUNNING = 6;
-    static final String THINKING = "Myślę…", WORKING = "Pracuję…";
+    static final String THINKING = "Thinking…", WORKING = "Working…";
     private static final long NO_RESPONSE_MS = 30000;
     /** Stall watchdog: how often it looks, how long a run whose helper process has ended may
      *  stay silent (late callbacks), and the much longer limit when liveness is unknown. */
@@ -81,7 +81,7 @@ final class ChatHub {
             changed();
             return s;
         }
-        add(s, Bubble.Kind.STEP, "Kontynuuję wcześniejszą sesję " + s.brainName() + ". Jeśli jest nadal otwarta w terminalu, najpierw ją tam zamknij.");
+        add(s, Bubble.Kind.STEP, AppLanguage.t("Resuming the previous session ", "Kontynuuję wcześniejszą sesję ") + s.brainName() + AppLanguage.t(". If it is still open in the terminal, close it there first.", ". Jeśli jest nadal otwarta w terminalu, najpierw ją tam zamknij."));
         changed();
         return s;
     }
@@ -172,7 +172,7 @@ final class ChatHub {
 
     /** Sends a message with attachments (ids from Attachments); the helper fetches them before the agent runs. */
     String send(final Sessions.Session ses, String text, List<String> files) {
-        if (ses.running) return "Ta rozmowa nadal pracuje. Zatrzymaj ją albo napisz w innej rozmowie.";
+        if (ses.running) return AppLanguage.t("This chat is still running. Stop it or send a message in another chat.", "Ta rozmowa nadal pracuje. Zatrzymaj ją albo napisz w innej rozmowie.");
         if ("/status".equals(text.trim())) {
             add(ses, Bubble.Kind.USER, text);
             try { add(ses, Bubble.Kind.BUDDY, DeviceState.summary(app)); }
@@ -182,13 +182,13 @@ final class ChatHub {
         }
         // Each working chat holds one runtime request slot; a queued request would only time out.
         if (sessions.runningCount() >= MAX_RUNNING)
-            return "Za dużo równoległych rozmów (maks. " + MAX_RUNNING + "). Zatrzymaj jedną z nich.";
-        if (!McpHost.get(app).running()) return "Otwórz wbudowane środowisko, aby uruchomić most narzędzi. Sterowanie ekranem jest opcjonalne.";
+            return AppLanguage.t("Too many concurrent chats (max. ", "Za dużo równoległych rozmów (maks. ") + MAX_RUNNING + AppLanguage.t("). Stop one of them.", "). Zatrzymaj jedną z nich.");
+        if (!McpHost.get(app).running()) return AppLanguage.t("Open the built-in environment to run the tool bridge. Screen control is optional.", "Otwórz wbudowane środowisko, aby uruchomić most narzędzi. Sterowanie ekranem jest opcjonalne.");
         if (!SetupState.helperCurrent(app) || !SetupState.agentReady(app, ses.backend))
-            return "Przygotuj " + ses.brainName() + " we wbudowanym środowisku i zaloguj się do własnego konta. /status działa lokalnie bez modelu.";
+            return AppLanguage.t("Prepare ", "Przygotuj ") + ses.brainName() + AppLanguage.t(" in the built-in environment and sign in to your account. /status runs locally without a model.", " we wbudowanym środowisku i zaloguj się do własnego konta. /status działa lokalnie bez modelu.");
         boolean hasFiles = files != null && !files.isEmpty();
         if (text.isEmpty() && !hasFiles) return null;
-        String forAgent = text.isEmpty() && hasFiles ? "Zobacz, co załączam." : text;
+        String forAgent = text.isEmpty() && hasFiles ? AppLanguage.t("Look what I'm attaching.", "Zobacz, co załączam.") : text;
         McpHost.get(app).allowControl();
         // The helper echoes this identifier on every callback. A stopped run may still have
         // an HTTP request in flight when the next request in the same chat begins.
@@ -210,7 +210,7 @@ final class ChatHub {
         main.postDelayed(() -> {
             if (ses.running && id == ses.runId && !ses.runAcknowledged) {
                 stop(ses);
-                add(ses, Bubble.Kind.ERROR, "Brak odpowiedzi klienta. Otwórz panel środowiska w androidagent i sprawdź jego stan oraz logowanie.");
+                add(ses, Bubble.Kind.ERROR, AppLanguage.t("The client did not respond. Open Environment and accounts in androidagent to check its status and sign-in.", "Brak odpowiedzi klienta. Otwórz panel środowiska w androidagent i sprawdź jego stan oraz logowanie."));
                 changed();
             }
         }, NO_RESPONSE_MS);
@@ -241,10 +241,10 @@ final class ChatHub {
         flushStream(ses);
         ses.running = false;
         ses.status = "";
-        settleSteps(ses, false, "Przerwano");
-        if (deliveryError == null) add(ses, Bubble.Kind.STEP, "Zatrzymano.");
-        else add(ses, Bubble.Kind.ERROR, "Dostęp do narzędzi telefonu został zakończony, ale polecenie Stop nie dotarło do klienta: "
-                + deliveryError + " Sprawdź procesy we wbudowanym środowisku.");
+        settleSteps(ses, false, AppLanguage.t("Aborted", "Przerwano"));
+        if (deliveryError == null) add(ses, Bubble.Kind.STEP, AppLanguage.t("Stopped.", "Zatrzymano."));
+        else add(ses, Bubble.Kind.ERROR, AppLanguage.t("Access to the phone tools has been terminated, but the Stop command has not reached the client: ", "Dostęp do narzędzi telefonu został zakończony, ale polecenie Stop nie dotarło do klienta: ")
+                + deliveryError + AppLanguage.t(" Check the processes in the built-in environment.", " Sprawdź procesy we wbudowanym środowisku."));
         changed();
     }
 
@@ -381,7 +381,7 @@ final class ChatHub {
                 }
                 if (error) {
                     settleSteps(ses, false, null);
-                    add(ses, Bubble.Kind.ERROR, r.isEmpty() ? ses.brainName() + " przerwał pracę." : r);
+                    add(ses, Bubble.Kind.ERROR, r.isEmpty() ? ses.brainName() + AppLanguage.t(" stopped working.", " przerwał pracę.") : r);
                 } else if (!ses.gotText && !r.isEmpty()) {
                     reply(ses, r);
                 }
@@ -389,16 +389,16 @@ final class ChatHub {
             }
             case "buddy_error":
                 flushStream(ses);
-                add(ses, Bubble.Kind.ERROR, ev.optString("text", "Coś poszło nie tak."));
+                add(ses, Bubble.Kind.ERROR, ev.optString("text", AppLanguage.t("Something went wrong.", "Coś poszło nie tak.")));
                 String activeRun = ev.optString("active_run");
                 if (activeRun.matches("[A-Za-z0-9_-]{1,64}") && !activeRun.equals(ses.callbackRun)) {
                     // The app process may have restarted while its helper survived.
                     // Cancel that exact old run; its late callbacks cannot finish this one.
                     try {
                         commands.run("stop", ses.id, activeRun);
-                        add(ses, Bubble.Kind.STEP, "Poproszono klienta o zatrzymanie poprzedniego zadania. Wyślij wiadomość ponownie po jego zakończeniu.");
+                        add(ses, Bubble.Kind.STEP, AppLanguage.t("The client has been asked to stop the previous task. Send a message again after it has been completed.", "Poproszono klienta o zatrzymanie poprzedniego zadania. Wyślij wiadomość ponownie po jego zakończeniu."));
                     } catch (Exception e) {
-                        add(ses, Bubble.Kind.ERROR, "Nie udało się zatrzymać poprzedniego zadania klienta: " + e.getMessage());
+                        add(ses, Bubble.Kind.ERROR, AppLanguage.t("Failed to stop the previous client task: ", "Nie udało się zatrzymać poprzedniego zadania klienta: ") + e.getMessage());
                     }
                 }
                 break;
@@ -407,8 +407,8 @@ final class ChatHub {
                 ses.running = false;
                 McpHost.get(app).revoke(ses.id);
                 ses.status = "";
-                settleSteps(ses, false, "Przerwano");
-                add(ses, Bubble.Kind.STEP, "Zatrzymano.");
+                settleSteps(ses, false, AppLanguage.t("Aborted", "Przerwano"));
+                add(ses, Bubble.Kind.STEP, AppLanguage.t("Stopped.", "Zatrzymano."));
                 break;
             case "buddy_done":
                 flushStream(ses);
@@ -462,7 +462,9 @@ final class ChatHub {
             for (Sessions.Session s : sessions.all)
                 if (s.running && (latest == null || s.lastEventAt > latest.lastEventAt)) latest = s;
             String st = latest == null || latest.status.isEmpty() ? WORKING : latest.status;
-            return n > 1 ? n + " " + Sessions.plural(n, "rozmowa", "rozmowy", "rozmów") + " · " + st : st;
+            if(AppLanguage.either(st, THINKING, "Myślę…"))st=AppLanguage.t(THINKING, "Myślę…");
+            if(AppLanguage.either(st, WORKING, "Pracuję…"))st=AppLanguage.t(WORKING, "Pracuję…");
+            return n > 1 ? n + " " + AppLanguage.plural(n, "chat", "chats", "rozmowa", "rozmowy", "rozmów") + " · " + st : st;
         }
         return flash;
     }
@@ -541,17 +543,17 @@ final class ChatHub {
         }
         // The agent finished its turn and only the completion callback was lost.
         boolean completed = processGone && ses.resultSeen && ses.lastError.isEmpty();
-        settleSteps(ses, completed, completed ? null : "Przerwano");
+        settleSteps(ses, completed, completed ? null : AppLanguage.t("Aborted", "Przerwano"));
         if (completed) {
             if (!ses.lastReply.isEmpty()) {
                 Prefs.setHadReply(app);
                 flash(ses.lastReply);
             }
         } else if (processGone) {
-            add(ses, Bubble.Kind.ERROR, "Proces agenta zakończył się bez odpowiedzi.");
+            add(ses, Bubble.Kind.ERROR, AppLanguage.t("The agent process exited without a response.", "Proces agenta zakończył się bez odpowiedzi."));
         } else {
-            add(ses, Bubble.Kind.ERROR, "Agent nie dał znaku życia od " + (UNKNOWN_SILENCE_MS / 60000)
-                    + " minut, więc zadanie zostało zatrzymane. Wyślij wiadomość ponownie, aby kontynuować.");
+            add(ses, Bubble.Kind.ERROR, AppLanguage.t("No response from the agent for ", "Agent nie dał znaku życia od ") + (UNKNOWN_SILENCE_MS / 60000)
+                    + AppLanguage.t(" minutes. The task was stopped. Send your message again to continue.", " minut, więc zadanie zostało zatrzymane. Wyślij wiadomość ponownie, aby kontynuować."));
         }
     }
 
@@ -674,7 +676,7 @@ final class ChatHub {
             else if (item instanceof JSONObject) {
                 String type = ((JSONObject) item).optString("type");
                 if ("text".equals(type)) part = ((JSONObject) item).optString("text");
-                else if ("image".equals(type)) part = "[obraz]";
+                else if ("image".equals(type)) part = AppLanguage.t("[image]", "[obraz]");
             }
             if (part == null) continue;
             if (text.length() > 0) text.append('\n');
@@ -791,7 +793,7 @@ final class ChatHub {
             case "TodoWrite": {
                 JSONArray todos = in.optJSONArray("todos");
                 int n = todos == null ? 0 : todos.length();
-                s = n + " " + Sessions.plural(n, "zadanie", "zadania", "zadań");
+                s = n + " " + AppLanguage.plural(n, "task", "tasks", "zadanie", "zadania", "zadań");
                 break;
             }
             default:
@@ -834,7 +836,7 @@ final class ChatHub {
         return path.replaceAll(".*/", "");
     }
 
-    /** One-line Polish description of a tool call, or null for calls that are not shown. */
+    /** One-line description of a tool call, or null for calls that are not shown. */
     static String describeTool(String name, JSONObject in) {
         if (in == null) in = new JSONObject();
         if (name == null) name = "";
@@ -844,65 +846,65 @@ final class ChatHub {
             if (separator > 0) n = name.substring(separator + 2);
         }
         switch (n) {
-            case "read_screen": return "Czytam ekran";
-            case "screenshot": return "Robię zrzut ekranu";
-            case "tap": return in.has("element") ? "Dotykam elementu " + in.optInt("element") : "Dotykam " + in.optInt("x") + "," + in.optInt("y");
-            case "long_press": return "Przytrzymuję";
-            case "type_text": return "Wpisuję „" + clip(in.optString("text"), 40) + "”";
-            case "scroll": return "Przewijam " + direction(in.optString("direction"));
-            case "swipe": return "Przesuwam palcem";
-            case "press": return "Naciskam " + button(in.optString("button"));
-            case "open_app": return "Otwieram " + in.optString("app");
-            case "list_apps": return "Sprawdzam aplikacje";
-            case "open_url": return "Otwieram " + clip(in.optString("url"), 40);
-            case "device_status": return "Sprawdzam stan telefonu";
-            case "run_command": return "Uruchamiam: " + clip(in.optString("command"), 40);
+            case "read_screen": return AppLanguage.t("Reading the screen", "Czytam ekran");
+            case "screenshot": return AppLanguage.t("Taking a screenshot", "Robię zrzut ekranu");
+            case "tap": return in.has("element") ? AppLanguage.t("Tapping ", "Dotykam elementu ") + in.optInt("element") : AppLanguage.t("Tapping ", "Dotykam ") + in.optInt("x") + "," + in.optInt("y");
+            case "long_press": return AppLanguage.t("Long pressing", "Przytrzymuję");
+            case "type_text": return AppLanguage.t("Typing “", "Wpisuję „") + clip(in.optString("text"), 40) + "”";
+            case "scroll": return AppLanguage.t("Scrolling ", "Przewijam ") + direction(in.optString("direction"));
+            case "swipe": return AppLanguage.t("Swiping", "Przesuwam palcem");
+            case "press": return AppLanguage.t("Pressing ", "Naciskam ") + button(in.optString("button"));
+            case "open_app": return AppLanguage.t("Opening ", "Otwieram ") + in.optString("app");
+            case "list_apps": return AppLanguage.t("Checking applications", "Sprawdzam aplikacje");
+            case "open_url": return AppLanguage.t("Opening ", "Otwieram ") + clip(in.optString("url"), 40);
+            case "device_status": return AppLanguage.t("Checking phone status", "Sprawdzam stan telefonu");
+            case "run_command": return AppLanguage.t("Starting: ", "Uruchamiam: ") + clip(in.optString("command"), 40);
             case "wait":
             case "ToolSearch":
                 return null;
-            case "TodoWrite": return "Aktualizuję listę zadań";
-            case "confirm": return "Proszę o Twoją zgodę";
+            case "TodoWrite": return AppLanguage.t("Updating the task list", "Aktualizuję listę zadań");
+            case "confirm": return AppLanguage.t("Asking for your approval", "Proszę o Twoją zgodę");
             case "notify": {
                 String text = in.optString("text").trim();
-                return text.isEmpty() ? "Wysyłam powiadomienie" : text;
+                return text.isEmpty() ? AppLanguage.t("I'm sending a notification", "Wysyłam powiadomienie") : text;
             }
-            case "WebSearch": return "Szukam w sieci: " + clip(in.optString("query"), 40);
-            case "WebFetch": return "Czytam " + clip(in.optString("url"), 40);
-            case "Bash": return in.has("command") ? "Uruchamiam: " + clip(in.optString("command"), 40) : "Uruchamiam polecenie";
+            case "WebSearch": return AppLanguage.t("Searching the web: ", "Szukam w sieci: ") + clip(in.optString("query"), 40);
+            case "WebFetch": return AppLanguage.t("Reading ", "Czytam ") + clip(in.optString("url"), 40);
+            case "Bash": return in.has("command") ? AppLanguage.t("Starting: ", "Uruchamiam: ") + clip(in.optString("command"), 40) : AppLanguage.t("Starting command", "Uruchamiam polecenie");
             case "Edit":
-            case "MultiEdit": return in.has("file_path") ? "Edytuję " + clip(baseName(in.optString("file_path")), 40) : "Edytuję pliki";
-            case "Write": return in.has("file_path") ? "Zapisuję " + clip(baseName(in.optString("file_path")), 40) : "Zapisuję pliki";
-            case "NotebookEdit": return "Edytuję notatnik " + clip(baseName(in.optString("notebook_path", in.optString("file_path"))), 40);
-            case "Read": return in.has("file_path") ? "Czytam " + clip(baseName(in.optString("file_path")), 40) : "Czytam plik";
-            case "Grep": return "Przeszukuję pliki: " + clip(in.optString("pattern"), 40);
-            case "Glob": return "Szukam plików: " + clip(in.optString("pattern"), 40);
+            case "MultiEdit": return in.has("file_path") ? AppLanguage.t("Editing ", "Edytuję ") + clip(baseName(in.optString("file_path")), 40) : AppLanguage.t("Editing files", "Edytuję pliki");
+            case "Write": return in.has("file_path") ? AppLanguage.t("Writing ", "Zapisuję ") + clip(baseName(in.optString("file_path")), 40) : AppLanguage.t("Writing files", "Zapisuję pliki");
+            case "NotebookEdit": return AppLanguage.t("Editing notebook ", "Edytuję notatnik ") + clip(baseName(in.optString("notebook_path", in.optString("file_path"))), 40);
+            case "Read": return in.has("file_path") ? AppLanguage.t("Reading ", "Czytam ") + clip(baseName(in.optString("file_path")), 40) : AppLanguage.t("Reading file", "Czytam plik");
+            case "Grep": return AppLanguage.t("Searching files: ", "Przeszukuję pliki: ") + clip(in.optString("pattern"), 40);
+            case "Glob": return AppLanguage.t("I'm looking for files: ", "Szukam plików: ") + clip(in.optString("pattern"), 40);
             case "Task":
             case "Agent": {
                 String what = in.optString("description").trim();
-                return what.isEmpty() ? "Zlecam podzadanie" : "Zlecam podzadanie: " + clip(what, 40);
+                return what.isEmpty() ? AppLanguage.t("Delegating a subtask", "Zlecam podzadanie") : AppLanguage.t("Delegating a subtask: ", "Zlecam podzadanie: ") + clip(what, 40);
             }
-            case "Skill": return "Używam umiejętności " + clip(in.optString("skill", in.optString("command")), 40);
-            default: return "Używam " + n;
+            case "Skill": return AppLanguage.t("Using skill ", "Używam umiejętności ") + clip(in.optString("skill", in.optString("command")), 40);
+            default: return AppLanguage.t("Using ", "Używam ") + n;
         }
     }
 
     private static String direction(String d) {
         switch (d) {
-            case "up": return "w górę";
-            case "down": return "w dół";
-            case "left": return "w lewo";
-            case "right": return "w prawo";
+            case "up": return AppLanguage.t("up", "w górę");
+            case "down": return AppLanguage.t("down", "w dół");
+            case "left": return AppLanguage.t("left", "w lewo");
+            case "right": return AppLanguage.t("right", "w prawo");
             default: return d;
         }
     }
 
     private static String button(String b) {
         switch (b) {
-            case "back": return "Wstecz";
-            case "home": return "Ekran główny";
-            case "recents": return "Ostatnie aplikacje";
-            case "notifications": return "Powiadomienia";
-            case "quick_settings": return "Szybkie ustawienia";
+            case "back": return AppLanguage.t("Back", "Wstecz");
+            case "home": return AppLanguage.t("Main screen", "Ekran główny");
+            case "recents": return AppLanguage.t("Recent applications", "Ostatnie aplikacje");
+            case "notifications": return AppLanguage.t("Notifications", "Powiadomienia");
+            case "quick_settings": return AppLanguage.t("Quick settings", "Szybkie ustawienia");
             default: return b;
         }
     }

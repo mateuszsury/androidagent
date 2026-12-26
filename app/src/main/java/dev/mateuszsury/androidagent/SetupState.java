@@ -8,10 +8,10 @@ import android.text.TextUtils;
 
 /** Quick setup progress from saved state (no ping): used for the Chats header and the Settings card. */
 final class SetupState {
-    static final String[] STEPS = {
-            "Wbudowane środowisko", "Oficjalny klient agenta", "Logowanie do konta",
-            "Uprawnienia opcjonalne", "Pierwsza rozmowa",
-    };
+    static String[] STEPS() { return new String[]{
+            AppLanguage.t("Built-in environment", "Wbudowane środowisko"), AppLanguage.t("Official agent client", "Oficjalny klient agenta"), AppLanguage.t("Account login", "Logowanie do konta"),
+            AppLanguage.t("Optional permissions", "Uprawnienia opcjonalne"), AppLanguage.t("First conversation", "Pierwsza rozmowa"),
+    }; }
     /** Must match HELPER_VERSION in termux/buddy-run. */
     static final int HELPER_VERSION = 16;
 

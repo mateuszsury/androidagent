@@ -127,7 +127,7 @@ class CodexStreamTests(unittest.TestCase):
             'error': None, 'status': 'completed'}}])
         result = self.result_of(events[0])
         self.assertEqual(result['tool_use_id'], 'item_6')
-        self.assertEqual(result['content'], 'Ekran 1080x2220\n[obraz]')
+        self.assertEqual(result['content'], 'Ekran 1080x2220\n[image]')
         self.assertFalse(result['is_error'])
 
     def test_mcp_tool_failure_is_an_error_result(self):

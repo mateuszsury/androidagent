@@ -497,7 +497,7 @@ final class Markdown {
                     Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(target)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     widget.getContext().startActivity(i);
                 } catch (Exception e) {
-                    Toast.makeText(widget.getContext(), "Nie można otworzyć: " + target, Toast.LENGTH_SHORT).show();
+                    Toast.makeText(widget.getContext(), AppLanguage.t("Unable to open: ", "Nie można otworzyć: ") + target, Toast.LENGTH_SHORT).show();
                 }
             }
 
@@ -720,17 +720,17 @@ final class Markdown {
             live.setPadding(0, 0, dp(c, 8), 0);
             header.addView(live);
         }
-        TextView copy = monoText(c, "Kopiuj", 11, CODE_MUTED);
+        TextView copy = monoText(c, AppLanguage.t("Copy", "Kopiuj"), 11, CODE_MUTED);
         copy.setPadding(dp(c, 12), dp(c, 8), dp(c, 12), dp(c, 8));
-        copy.setContentDescription("Kopiuj kod");
+        copy.setContentDescription(AppLanguage.t("Copy Code", "Kopiuj kod"));
         copy.setBackgroundResource(ripple(c, true));
         copy.setOnClickListener(v -> {
-            c.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Kod", copied));
-            Toast.makeText(c, "Skopiowano kod", Toast.LENGTH_SHORT).show();
-            copy.setText("Skopiowano ✓");
+            c.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText(AppLanguage.t("Code", "Kod"), copied));
+            Toast.makeText(c, AppLanguage.t("Code copied", "Skopiowano kod"), Toast.LENGTH_SHORT).show();
+            copy.setText(AppLanguage.t("Copied ✓", "Skopiowano ✓"));
             copy.setTextColor(SYN_STRING);
             copy.postDelayed(() -> {
-                copy.setText("Kopiuj");
+                copy.setText(AppLanguage.t("Copy", "Kopiuj"));
                 copy.setTextColor(CODE_MUTED);
             }, 1600);
         });

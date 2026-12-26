@@ -70,7 +70,7 @@ final class FileTools implements ToolProviders.Provider {
     private static final String[] NAMES = {"files_list", "file_info", "open_file", "share_file", "install_apk",
             "install_status", "save_to_downloads"};
 
-    /** A refusal with a stable code; the UI maps codes to Polish, MCP callers read the English message. */
+    /** A refusal with a stable code; the UI maps codes to concise messages, MCP callers read the detailed message. */
     static final class Problem extends IllegalArgumentException {
         final String code;
 
@@ -254,7 +254,7 @@ final class FileTools implements ToolProviders.Provider {
         if (nm == null || !nm.areNotificationsEnabled())
             throw new Problem("background", "androidagent is in the background, so Android does not let it open this "
                     + "screen, and its notifications are off. Ask the user to open androidagent, then call the tool again.");
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Działania agenta", NotificationManager.IMPORTANCE_HIGH));
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL, AppLanguage.t("Agent actions", "Działania agenta"), NotificationManager.IMPORTANCE_HIGH));
         int id = NOTICE.getAndIncrement();
         if (id > 7499) NOTICE.set(7400);
         PendingIntent open = PendingIntent.getActivity(app, id, intent,
@@ -356,7 +356,7 @@ final class FileTools implements ToolProviders.Provider {
         view.setClipData(ClipData.newRawUri(f.getName(), uri));
         if (view.resolveActivity(c.getPackageManager()) == null)
             throw new Problem("no_app", "No app on this phone can open " + type + " files. Try share_file or save_to_downloads.");
-        String how = launch(c, view, "Otwórz " + f.getName(), "Agent chce pokazać plik. Dotknij, aby otworzyć.");
+        String how = launch(c, view, AppLanguage.t("Open ", "Otwórz ") + f.getName(), AppLanguage.t("The agent wants to show the file. Tap to open.", "Agent chce pokazać plik. Dotknij, aby otworzyć."));
         return new JSONObject().put("path", display(c, f)).put("mime", type).put("status", how)
                 .put("message", launched(how, f.getName()));
     }
@@ -368,10 +368,10 @@ final class FileTools implements ToolProviders.Provider {
         Intent send = new Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, uri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         send.setClipData(ClipData.newRawUri(f.getName(), uri));
-        Intent chooser = Intent.createChooser(send, "Udostępnij " + f.getName());
-        String how = launch(c, chooser, "Udostępnij " + f.getName(), "Agent przygotował plik do udostępnienia. Dotknij, aby wybrać aplikację.");
+        Intent chooser = Intent.createChooser(send, AppLanguage.t("Share ", "Udostępnij ") + f.getName());
+        String how = launch(c, chooser, AppLanguage.t("Share ", "Udostępnij ") + f.getName(), AppLanguage.t("The agent prepared a file to share. Tap to choose an app.", "Agent przygotował plik do udostępnienia. Dotknij, aby wybrać aplikację."));
         return new JSONObject().put("path", display(c, f)).put("mime", type).put("status", how)
-                .put("message", "notification".equals(how) ? launched(how, "Udostępnij " + f.getName())
+                .put("message", "notification".equals(how) ? launched(how, AppLanguage.t("Share ", "Udostępnij ") + f.getName())
                         : "The Android share sheet is open; the user picks the app. Nothing is sent until they do.");
     }
 
@@ -497,14 +497,14 @@ final class FileTools implements ToolProviders.Provider {
             throw new Problem("self", "Refusing to replace androidagent itself.");
         PackageManager pm = app.getPackageManager();
         if (!pm.canRequestPackageInstalls()) {
-            String how = launch(c, PermissionGuide.installAppsIntent(app), "Zezwól na instalowanie aplikacji",
-                    "Agent chce zainstalować " + apk.getName() + ". Dotknij, aby otworzyć ustawienia.");
+            String how = launch(c, PermissionGuide.installAppsIntent(app), AppLanguage.t("Allow app installation", "Zezwól na instalowanie aplikacji"),
+                    AppLanguage.t("Agent wants to install ", "Agent chce zainstalować ") + apk.getName() + AppLanguage.t(". Tap to open Settings.", ". Dotknij, aby otworzyć ustawienia."));
             return out.put("status", "needs_permission").put("settings", how).put("message",
                     "Android does not yet allow androidagent to install apps. "
                             + ("notification".equals(how) ? "A notification for the 'Install unknown apps' setting was posted. "
                             : "The 'Install unknown apps' setting for androidagent is open. ")
                             + "Ask the user to turn on 'Allow from this source' (also in androidagent > Uprawnienia > "
-                            + "Instalowanie aplikacji), then call install_apk again. Never change that setting yourself.");
+                            + AppLanguage.t("App installation), then call install_apk again. Never change that setting yourself.", "Instalowanie aplikacji), then call install_apk again. Never change that setting yourself."));
         }
         ensureReceiver(app);
         PackageInstaller installer = pm.getPackageInstaller();
@@ -546,7 +546,7 @@ final class FileTools implements ToolProviders.Provider {
             case "waiting_for_user":
                 return out.put("message", ("notification".equals(r.how)
                         ? "androidagent is in the background, so Android's installer waits behind a notification "
-                        + "\"Zainstaluj aplikację\"; ask the user to tap it. "
+                        + AppLanguage.t("\"Install app\"; ask the user to tap it. ", "\"Zainstaluj aplikację\"; ask the user to tap it. ")
                         : "Android's installer is open. ")
                         + "The user must tap Install/Update and confirm; never tap it yourself or claim you did. "
                         + "Then call install_status {package, wait_s: 45} (or wait_for_install when screen control is on).");
@@ -610,7 +610,7 @@ final class FileTools implements ToolProviders.Provider {
             Intent confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);
             try {
                 if (confirm == null) throw new IllegalStateException("Android returned no installer screen.");
-                r.how = launch(app, confirm, "Zainstaluj aplikację", "Agent przygotował " + r.pkg + ". Dotknij, aby otworzyć instalator.");
+                r.how = launch(app, confirm, AppLanguage.t("Install app", "Zainstaluj aplikację"), AppLanguage.t("The agent has prepared ", "Agent przygotował ") + r.pkg + AppLanguage.t(". Tap to open the installer.", ". Dotknij, aby otworzyć instalator."));
                 r.state = "waiting_for_user";
             } catch (RuntimeException e) {
                 r.state = "failed";
@@ -695,31 +695,31 @@ final class FileTools implements ToolProviders.Provider {
         }
     }
 
-    /** Polish text for a refusal shown on the Files screen. */
-    static String polish(Exception e) {
+    /** Display text for a refusal shown on the Files screen. */
+    static String displayError(Exception e) {
         String code = e instanceof Problem ? ((Problem) e).code : "";
         switch (code) {
-            case "outside": return "Ten plik jest poza katalogiem ~/.buddy/work.";
-            case "missing": return "Plik już nie istnieje.";
-            case "no_app": return "Żadna aplikacja w telefonie nie otworzy tego pliku. Spróbuj Udostępnij albo Zapisz w Pobranych.";
-            case "not_apk": return "To nie jest poprawny plik APK.";
-            case "self": return "Nie można zastąpić androidagent z poziomu aplikacji.";
-            case "use_install": return "To plik APK. Użyj przycisku Zainstaluj.";
-            case "invalid": return "Nieprawidłowa nazwa pliku.";
+            case "outside": return AppLanguage.t("This file is outside the ~/.buddy/work directory.", "Ten plik jest poza katalogiem ~/.buddy/work.");
+            case "missing": return AppLanguage.t("File no longer exists.", "Plik już nie istnieje.");
+            case "no_app": return AppLanguage.t("No app on this phone can open the file. Try Share or Save to Downloads.", "Żadna aplikacja w telefonie nie otworzy tego pliku. Spróbuj Udostępnij albo Zapisz w Pobranych.");
+            case "not_apk": return AppLanguage.t("This is not a valid APK file.", "To nie jest poprawny plik APK.");
+            case "self": return AppLanguage.t("You cannot update androidagent from within the app.", "Nie można zastąpić androidagent z poziomu aplikacji.");
+            case "use_install": return AppLanguage.t("This is an APK file. Use the Install button.", "To plik APK. Użyj przycisku Zainstaluj.");
+            case "invalid": return AppLanguage.t("Invalid file name.", "Nieprawidłowa nazwa pliku.");
             default:
                 String m = e.getMessage();
-                return m == null || m.isEmpty() ? "Nie udało się wykonać operacji." : m;
+                return m == null || m.isEmpty() ? AppLanguage.t("The operation failed.", "Nie udało się wykonać operacji.") : m;
         }
     }
 
     static Map<String, String> statusLabels() {
         Map<String, String> m = new HashMap<>();
-        m.put("needs_permission", "Zezwól androidagent na instalowanie aplikacji, a potem spróbuj ponownie.");
-        m.put("waiting_for_user", "Potwierdź instalację w oknie Androida.");
-        m.put("installed", "Aplikacja zainstalowana.");
-        m.put("cancelled", "Instalacja anulowana.");
-        m.put("failed", "Android nie zainstalował aplikacji.");
-        m.put("committed", "Android przygotowuje instalator…");
+        m.put("needs_permission", AppLanguage.t("Allow androidagent to install apps, then try again.", "Zezwól androidagent na instalowanie aplikacji, a potem spróbuj ponownie."));
+        m.put("waiting_for_user", AppLanguage.t("Confirm installation in the Android dialog.", "Potwierdź instalację w oknie Androida."));
+        m.put("installed", AppLanguage.t("Application installed.", "Aplikacja zainstalowana."));
+        m.put("cancelled", AppLanguage.t("Installation cancelled.", "Instalacja anulowana."));
+        m.put("failed", AppLanguage.t("Android did not install the app.", "Android nie zainstalował aplikacji."));
+        m.put("committed", AppLanguage.t("Android is preparing the installer…", "Android przygotowuje instalator…"));
         return m;
     }
 }

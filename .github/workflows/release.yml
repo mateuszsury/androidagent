@@ -19,10 +19,13 @@ on:
       version:
         description: 'Version (must equal BuildInfo.VERSION)'
         required: true
-        default: '0.5.0'
+        default: '0.5.1'
       base_release:
         description: 'build: earlier release whose Docker guest, QEMU and USB binaries are reused'
-        default: 'v0.4.4'
+        default: 'v0.5.0'
+      base_repository:
+        description: 'build: repository hosting the base release (defaults to this repository)'
+        default: ''
       update_terminal_lock:
         description: 'build: refresh the pinned Termux runtime (packages.termux.dev drops old versions)'
         type: boolean
@@ -52,6 +55,7 @@ jobs:
       stage: ${{ steps.p.outputs.stage }}
       version: ${{ steps.p.outputs.version }}
       base_release: ${{ steps.p.outputs.base_release }}
+      base_repository: ${{ steps.p.outputs.base_repository }}
       update_terminal_lock: ${{ steps.p.outputs.update_terminal_lock }}
       transfer_ref: ${{ steps.p.outputs.transfer_ref }}
       apk_sha256: ${{ steps.p.outputs.apk_sha256 }}
@@ -71,7 +75,8 @@ jobs:
           python3 - "$RUNNER_TEMP/req.json" <<'PY'
           import json, os, sys
           r = json.load(open(sys.argv[1]))
-          d = {'stage': 'build', 'version': '', 'base_release': 'v0.4.4', 'update_terminal_lock': 'true',
+          d = {'stage': 'build', 'version': '', 'base_release': 'v0.5.0',
+               'base_repository': os.environ['GITHUB_REPOSITORY'], 'update_terminal_lock': 'true',
                'transfer_ref': os.environ.get('GITHUB_REF_NAME', ''), 'apk_sha256': '',
                'certificate_sha256': '67857a20ad476b9d66e947e0501b9f1f787ba44c6289b5d0645e2994742e8fab',
                'test_note': 'Built and emulator-tested by the Release workflow (stage build); signed offline with the release key.'}
@@ -94,6 +99,8 @@ jobs:
       ANDROID_SERIAL: emulator-5554
       VERSION: ${{ needs.plan.outputs.version }}
       BASE_RELEASE: ${{ needs.plan.outputs.base_release }}
+      BASE_REPOSITORY: ${{ needs.plan.outputs.base_repository }}
+      UPDATE_TERMINAL_LOCK: ${{ needs.plan.outputs.update_terminal_lock }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
@@ -122,27 +129,11 @@ jobs:
           python3 -m pip install -r requirements-dev.txt
       - name: Reuse the Docker guest base, QEMU and USB JNI of the base release
         run: |
-          gh release download "$BASE_RELEASE" --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir "$RUNNER_TEMP/base"
-          python3 - "$RUNNER_TEMP/base" <<'PY'
-          import json, sys, zipfile
-          from pathlib import Path
-          apk = next(Path(sys.argv[1]).glob('*.apk'))
-          main = Path('app/src/main')
-          with zipfile.ZipFile(apk) as z:
-              for name in z.namelist():
-                  if name.startswith('assets/docker/') and not name.endswith('/manifest.json') \
-                          and not name.startswith('assets/docker/demo/'):
-                      target = main / name
-                      target.parent.mkdir(parents=True, exist_ok=True)
-                      target.write_bytes(z.read(name))
-              for abi in ('arm64-v8a', 'x86_64'):
-                  wanted = set(json.loads(Path(f'docker/qemu-libraries-{abi}.json').read_text())) | {'libaausb.so'}
-                  out = main / 'jniLibs' / abi
-                  out.mkdir(parents=True, exist_ok=True)
-                  for lib in wanted:
-                      (out / lib).write_bytes(z.read(f'lib/{abi}/{lib}'))
-          print('Reused guest base, QEMU and USB JNI from', apk.name)
-          PY
+          gh release download "$BASE_RELEASE" --repo "$BASE_REPOSITORY" --pattern '*.apk' --pattern 'SHA256SUMS*.txt' --dir "$RUNNER_TEMP/base"
+          (cd "$RUNNER_TEMP/base" && sha256sum --check --ignore-missing SHA256SUMS*.txt)
+          flags=()
+          if [ "$UPDATE_TERMINAL_LOCK" == true ]; then flags+=(--refresh-terminal); fi
+          python3 tools/reuse-release-assets.py "${flags[@]}" "$RUNNER_TEMP/base/"*.apk
           python3 tools/prepare-docker-runtime.py
           python3 tools/check-docker-assets.py
           python3 tools/check-usb-assets.py
@@ -153,8 +144,6 @@ jobs:
             COMMIT=$(jq -r .recipes_commit terminal/runtime-lock.json)
             sed -i -E "s#(termux-packages/tree/)[0-9a-f]{40}(/scripts/bootstrap)#\1$COMMIT\2#" terminal/SOURCES.md
             cp terminal/SOURCES.md app/src/main/assets/terminal/SOURCES.txt
-          else
-            python3 tools/prepare-terminal.py
           fi
           python3 tools/check-terminal-assets.py
           jq '{bootstrap_release, recipes_commit, x86_64: (.abis.x86_64.packages | {bash: .bash.version, python: .python.version, node: .["nodejs-lts"].version, git: .git.version, proot: .proot.version})}' terminal/runtime-lock.json | tee "$RUNNER_TEMP/runtime-summary.json"
@@ -170,18 +159,20 @@ jobs:
           cp "artifacts/androidagent-$VERSION.apk" "$RUNNER_TEMP/androidagent-$VERSION-test-signed.apk"
           cp terminal/runtime-lock.json "$RUNNER_TEMP/runtime-summary.json" release-out/
           ( cd release-out && sha256sum *.apk | tee SHA256SUMS-build.txt )
-      - name: Push the refreshed runtime lock to a release branch
+      - name: Record the source commit used for the release
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git checkout -b "release/v$VERSION"
+          git switch -C "release/v$VERSION"
           git rm -r -q --ignore-unmatch release release-upload
           git add -A terminal app/src/main/assets/terminal app/src/main/assets/docker/*/manifest.json
           if ! git diff --cached --quiet; then
             git commit -m "Refresh the pinned Termux runtime for $VERSION" \
               -m "Generated by the release workflow (tools/prepare-terminal.py --update-lock); asset, host and build checks passed."
           fi
-          git push --force origin "release/v$VERSION"
+          if [ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]; then
+            git push origin "release/v$VERSION"
+          fi
           git rev-parse HEAD | tee release-out/release-commit.txt
       - uses: actions/upload-artifact@v7
         with:

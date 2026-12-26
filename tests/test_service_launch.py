@@ -43,7 +43,7 @@ class ServiceLaunchTests(unittest.TestCase):
         result = self.launch(str(self.home / "missing"), "echo should-not-run")
         self.assertEqual(result.returncode, 126)
         self.assertNotIn("should-not-run", result.stdout)
-        self.assertIn("Brak katalogu roboczego", result.stderr)
+        self.assertIn("Missing working directory", result.stderr)
 
     def test_exit_status_and_service_name_reach_the_supervisor(self):
         result = self.launch(str(self.home), 'echo "$ANDROIDAGENT_SERVICE"; exit 3', name="bot-1")
