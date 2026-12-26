@@ -640,6 +640,9 @@ public class AndroidAgentTests extends Instrumentation {
         check(find("Historia rozmów") != null, "Polish home accessibility text missing");
         check("Język".equals(AppLanguage.text(app, R.string.app_language_title)), "Polish resource missing");
         check("rozmów".equals(AppLanguage.plural(12,"chat","chats","rozmowa","rozmowy","rozmów")), "Polish plural rule");
+        check("1 zadanie".equals(ChatHub.toolArgs("TodoWrite", new JSONObject().put("todos", new JSONArray().put(new JSONObject())))), "Polish singular task");
+        check("2 zadania".equals(ChatHub.toolArgs("TodoWrite", new JSONObject().put("todos", new JSONArray().put(new JSONObject()).put(new JSONObject())))), "Polish few tasks");
+        check(edit(current.getWindow().getDecorView()).getHint().toString().startsWith("Napisz do "), "Polish composer text");
         check(AppLanguage.set(app, "en"), "Could not restore English selection");
         launch(MainActivity.class);
         check(find("Chat history") != null, "English after switch missing");
@@ -805,7 +808,7 @@ public class AndroidAgentTests extends Instrumentation {
           main(() -> edit(current.getWindow().getDecorView()).setText("/status"));
           click("Send");
           check(session[0].messages.size() == 2, "Expected user and real status reply");
-          check(session[0].messages.get(1).text.contains("Odczyt lokalny"), "Not labeled local");
+          check(session[0].messages.get(1).text.contains("Read locally · no model request"), "Not labeled local");
           shot("04-chat-status");
         });
     test(
@@ -1230,7 +1233,7 @@ public class AndroidAgentTests extends Instrumentation {
           dialogClick("Claude Code");
           check("claude".equals(Prefs.backend(app)), "Backend selection not saved");
           check(
-              "Napisz do Claude Code"
+              "Message Claude Code"
                   .contentEquals(edit(current.getWindow().getDecorView()).getHint()),
               "Composer uses wrong backend");
           shot("10-home-claude");
@@ -1266,7 +1269,7 @@ public class AndroidAgentTests extends Instrumentation {
           main(() -> edit(current.getWindow().getDecorView()).setText("/status"));
           click("Send");
           check(
-              claude[0].messages.stream().anyMatch(m -> m.text.contains("Odczyt lokalny")),
+              claude[0].messages.stream().anyMatch(m -> m.text.contains("Read locally · no model request")),
               "Claude lost local diagnostics");
           int before = claude[0].messages.size();
           final String[] error = {null};
