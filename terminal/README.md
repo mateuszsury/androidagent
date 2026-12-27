@@ -13,8 +13,10 @@ are reused from `build-runtime/terminal`. The build never executes downloaded
 Android package binaries or maintainer scripts on the host.
 
 `--abi arm64-v8a` or `--abi x86_64` limits a build to one architecture. An explicit
-`--update-lock` selects the current official bootstrap and package index; review
-the lock, source recipe metadata, notices and runtime inventories after updating.
+`--update-lock` selects the current official bootstrap and package index. When the
+index lists multiple versions of a package, the refresh uses `dpkg --compare-versions`
+to select the newest Debian version. Normal builds keep the locked versions.
+Review the lock, source recipe metadata, notices and runtime inventories after updating.
 Both ABIs ship in the release APK. The runtime ZIPs are generated artifacts.
 
 Each ABI manifest describes `runtime.zip`, SHA256, bytes, its ABI, deferred
