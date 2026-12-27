@@ -4,7 +4,8 @@
 The bootstrap and Debian package closure remain at Termux's canonical prefix
 inside PRoot. Only PRoot, its static exec loader and their ELF dependency closure
 are installed as executable JNI files. No provider client or account is bundled.
-Requires dpkg-deb, patchelf and pyelftools. --update-lock is a maintainer action.
+Requires dpkg-deb, patchelf and pyelftools. Maintainers also need dpkg and gh
+for --update-lock.
 """
 import argparse
 import concurrent.futures
@@ -66,8 +67,17 @@ def deb_index(data):
     for block in gzip.decompress(data).decode().split("\n\n"):
         fields = dict(line.split(": ", 1) for line in block.splitlines()
                       if ": " in line and not line.startswith(" "))
-        if "Package" in fields:
-            result[fields["Package"]] = fields
+        name = fields.get("Package")
+        if not name:
+            continue
+        # The Termux index can list older versions after the newest one.
+        if name in result:
+            comparison = subprocess.run(["dpkg", "--compare-versions", "--",
+                                         fields["Version"], "gt", result[name]["Version"]])
+            if comparison.returncode == 1:  # False. Other nonzero statuses are errors.
+                continue
+            comparison.check_returncode()
+        result[name] = fields
     return result
 
 
